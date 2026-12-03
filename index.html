@@ -167,6 +167,7 @@ canvas{width:100%;height:155px;display:block;border-radius:6px;background:#11131
   </button>
 </nav>
 <script>
+const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
 const TRY_LOGOS = ['logo-imp.png', 'logo-imp.jpg', 'logo-imp.jpeg', 'logo-imp.webp'];
 const FALLBACK_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://w3.org" viewBox="0 0 360 150"><polygon points="180,8 290,75 180,142 70,75" fill="#181c22" stroke="#76ff03" stroke-width="5"/><text x="180" y="88" font-family="Arial Black,sans-serif" font-size="62" font-style="italic" font-weight="900" fill="#76ff03" stroke="#fff" stroke-width="2" text-anchor="middle">IMP</text><rect x="115" y="96" width="130" height="20" fill="#fff"/><text x="180" y="111" font-family="Arial Black,sans-serif" font-size="14" font-weight="900" fill="#111" text-anchor="middle" letter-spacing="3">AUDIO</text></svg>`);
 
