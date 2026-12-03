@@ -311,6 +311,38 @@ function plot(cv,fn,lo,hi,pts,col){
   x.stroke();
   pts.forEach(p=>{x.fillStyle=p.c;x.beginPath();x.arc(X(p.f),Y(p.g),p.s?11:7,0,7);x.fill()});
 }
+  function plotDyn(cv,k,isLim,out,chIdx){
+  const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
+  x.fillStyle='#111317';x.fillRect(0,0,W,H);
+  const X=d=>((d+90)/90)*(W-24)+16,Y=d=>H-16-((d+90)/90)*(H-24);
+  x.strokeStyle='#232832';x.lineWidth=1;
+  [-80,-60,-40,-20,0].forEach(d=>{x.beginPath();x.moveTo(X(d),8);x.lineTo(X(d),H-16);x.stroke();x.beginPath();x.moveTo(16,Y(d));x.lineTo(W-8,Y(d));x.stroke()});
+  x.strokeStyle='#3d4654';x.setLineDash([6,6]);x.beginPath();x.moveTo(X(-90),Y(-90));x.lineTo(X(0),Y(0));x.stroke();x.setLineDash([]);
+  const on=+P[k+(isLim?'lim.on':'gate.on')],thr=+(P[k+(isLim?'lim.thr':'gate.thr')]||(isLim?-10:-70)),rat=Math.max(1,+(P[k+'lim.rat']||4)),knee=(isLim&&!out)?Math.max(0,+(P[k+'lim.knee']||0)):0,mk=(isLim&&!out)?+(P[k+'lim.mk']||0):0;
+  x.strokeStyle=on?(isLim?'#25c26e':'#ff9800'):'#5c6b7e';x.lineWidth=4;x.beginPath();
+  for(let d=-90;d<=0;d+=1){
+    let o=d;
+    if(on){
+      if(isLim){const ov=d-thr;let gr=0;if(knee>.1&&ov>-knee*.5&&ov<knee*.5){const z=ov+knee*.5;gr=((1/rat)-1)*(z*z)/(2*knee)}else if(ov>=knee*.5){gr=((1/rat)-1)*ov}o=d+gr+mk}
+      else if(d<thr){o=thr+(d-thr)*4}
+    }
+    o=Math.min(0,Math.max(-90,o));d==-90?x.moveTo(X(d),Y(o)):x.lineTo(X(d),Y(o));
+  }
+  x.stroke();
+  x.strokeStyle='#e5393588';x.lineWidth=2;x.beginPath();x.moveTo(X(thr),8);x.lineTo(X(thr),H-16);x.stroke();
+  const lv=Math.min(0,Math.max(-90,M[chIdx]||-90));
+  if(lv>-89){
+    let lo=lv;
+    if(on){
+      if(isLim){const ov=lv-thr;let gr=0;if(knee>.1&&ov>-knee*.5&&ov<knee*.5){const z=ov+knee*.5;gr=((1/rat)-1)*(z*z)/(2*knee)}else if(ov>=knee*.5){gr=((1/rat)-1)*ov}lo=lv+gr+mk}
+      else if(lv<thr){lo=thr+(lv-thr)*4}
+    }
+    lo=Math.min(0,Math.max(-90,lo));
+    x.fillStyle='#fff';x.beginPath();x.arc(X(lv),Y(lo),8,0,7);x.fill();
+  }
+  x.fillStyle='#ffb057';x.font='bold 20px sans-serif';x.fillText('THR '+thr+'dB',X(thr)+6,26);
+}
+
 function mix(m){
   const fb=E('div','fbank');
   const names=['IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4'];
@@ -418,8 +450,8 @@ function mix(m){
 }
 function chan(m){
   const stabs=E('div','subtabs');
-  ['INPUT','OUTPUT','CROSSOVER','PEQ','DELAY'].forEach((n,i)=>{
-    const b=E('button',i===subTab?'on':'',n);
+['INPUT','OUTPUT','CROSSOVER','PEQ','DLY / DYN'].forEach((n,i)=>{
+   const b=E('button',i===subTab?'on':'',n);
     b.onclick=()=>{
       subTab=i;
       if(i===0&&ch>1)ch=0;
@@ -432,13 +464,12 @@ function chan(m){
 
   if(subTab===0){
     [0,1].forEach(idx=>{
-      const k='i'+idx+'.';
+      const k='i'+idx+'.',j=4+idx;
       const c=E('div','card');
       const hdr=E('div','ch-hdr');
       const val=E('span','ch-val','0.0 dB');
       hdr.append(E('div','ch-name','IN '+(idx===0?'A':'B')),val);
-      const vu=E('div','hvu','<i></i>');
-      const vuI=vu.firstChild;
+      const vu=E('div','hvu','<i></i>');const vuI=vu.firstChild;
       VU.push(()=>{const v=vCur[idx];vuI.style.width=(v<=-50?0:Math.min(100,(v+50)*2))+'%';});
 
       const srow=E('div','hslider-row');
@@ -451,22 +482,43 @@ function chan(m){
       U.push(()=>{const v=+(P[k+'gain']??0);sl.value=v;val.textContent=v.toFixed(1)+' dB';});
       srow.append(bMin,sl,bMax);
 
-      const g4=E('div','btn-grid4');
-      tog(g4,'MUTE',k+'mute','red');
-      tog(g4,'Ø FASE',k+'inv');
+      const g3=E('div','btn-grid4');g3.style.gridTemplateColumns='repeat(3,1fr)';
+      tog(g3,'MUTE',k+'mute','red');
+      tog(g3,'Ø FASE',k+'inv');
       const bPeq=E('button','gbtn','ATUR PEQ');bPeq.onclick=()=>{ch=idx;subTab=3;go(1);};
-      const bCmp=E('button','gbtn'+(Number(P[k+'lim.on'])?' on':''),'KOMPRESOR');
-      bCmp.onclick=()=>{put(k+'lim.on',Number(P[k+'lim.on'])?0:1);bCmp.classList.toggle('on',!!Number(P[k+'lim.on']));};
-      g4.append(bPeq,bCmp);
+      g3.append(bPeq);
+      c.append(hdr,vu,srow,g3);
 
-      const bGate=E('button','gbtn btn-full'+(Number(P[k+'gate.on'])?' on':''),'GATE');
-      bGate.onclick=()=>{put(k+'gate.on',Number(P[k+'gate.on'])?0:1);bGate.classList.toggle('on',!!Number(P[k+'gate.on']));};
+      /* SUB-HARMONIC SYNTH */
+      const subT=E('div','ctitle','SUB-HARMONIC SYNTH');subT.style.marginTop='12px';c.append(subT);
+      const gSub=E('div','btn-grid4');gSub.style.gridTemplateColumns='1fr';tog(gSub,'AKTIF (ON)',k+'sub.on');c.append(gSub);
+      sld(c,'LEVEL',k+'sub.lvl',0,100,1,v=>v.toFixed(0)+' %');
+      sld(c,'FREQ',k+'sub.f',50,120,5,v=>v.toFixed(0)+' Hz');
 
-      c.append(hdr,E('div','ctitle','GAIN'),vu,srow,g4,bGate);
+      /* GRAFIK & KONTROL KOMPRESOR + GATE */
+      [['KOMPRESOR','lim.','l'],['GATE','gate.','t']].forEach(([n,q,a])=>{
+        const g=q=='lim.',kk=k+q,sp=E('span','ch-val');
+        const dt=E('div','ctitle',n);dt.style.marginTop='12px';dt.append(sp);c.append(dt);
+        const dcv=E('canvas');dcv.style.height='120px';c.append(dcv);
+        const drawD=()=>plotDyn(dcv,k,g,false,idx);
+        GR.push(drawD);
+        PF.push(()=>{sp.textContent=D[a]?'GR '+(+D[a][j]||0).toFixed(1)+' dB':'';drawD();});
+        const gOn=E('div','btn-grid4');gOn.style.gridTemplateColumns='1fr';tog(gOn,'ON',kk+'on');c.append(gOn);
+        sld(c,'THRESH',kk+'thr',g?-60:-90,g?0:-20,g?.5:1,v=>v+' dB');
+        if(g){
+          sld(c,'RATIO',kk+'rat',1,20,.5,v=>v+':1');
+          sld(c,'KNEE',kk+'knee',0,12,1,v=>v+' dB');
+          sld(c,'MAKEUP',kk+'mk',0,18,.5,v=>v+' dB');
+        }
+        sld(c,'ATTACK',kk+'att',.1,100,.1,v=>v.toFixed(1)+' ms');
+        sld(c,'RELEASE',kk+'rel',10,2000,5,v=>v+' ms');
+      });
+
       m.append(c);
     });
     return;
   }
+
 
   if(subTab===1){
     [2,3,4,5].forEach(idx=>{
@@ -552,21 +604,30 @@ function chan(m){
   }
 
   if(subTab===4){
+    const o=ch-2;
     const c=E('div','card','<div class="ctitle">DELAY ALIGNMENT — OUT '+(ch-1)+'</div>');
     sld(c,'DELAY',k+'dly',0,300,.1,v=>v.toFixed(1)+' ms');
     const cm=E('div','ch-val');cm.style.marginTop='6px';c.append(cm);
     U.push(()=>{const d=+(P[k+'dly']??0);cm.textContent='Jarak Akustik: '+(d*34.3).toFixed(1)+' cm';});
     m.append(c);
 
-    const c2=E('div','card','<div class="ctitle">LIMITER — OUT '+(ch-1)+'</div>');
-    const gL=E('div','btn-grid4');gL.style.gridTemplateColumns='1fr';tog(gL,'LIMITER ON',k+'lim.on');c2.append(gL);
-    sld(c2,'THRESH',k+'lim.thr',-40,0,.5,v=>v+' dB');
-    sld(c2,'RATIO',k+'lim.rat',1,20,.5,v=>v+':1');
-    sld(c2,'ATTACK',k+'lim.att',.1,100,.1,v=>v.toFixed(1)+' ms');
-    sld(c2,'RELEASE',k+'lim.rel',10,2000,5,v=>v+' ms');
-    m.append(c2);
+    [['LIMITER','lim.','l'],['GATE','gate.','t']].forEach(([n,q,a])=>{
+      const g=q=='lim.',kk=k+q,sp=E('span','ch-val');
+      const c2=E('div','card','<div class="ctitle">'+n+' — OUT '+(ch-1)+'</div>');
+      c2.firstChild.append(sp);
+      const dcv=E('canvas');dcv.style.height='120px';c2.append(dcv);
+      const drawD=()=>plotDyn(dcv,k,g,true,ch);
+      GR.push(drawD);
+      PF.push(()=>{sp.textContent=D[a]?'GR '+(+D[a][o]||0).toFixed(1)+' dB':'';drawD();});
+      const gOn=E('div','btn-grid4');gOn.style.gridTemplateColumns='1fr';tog(gOn,'ON',kk+'on');c2.append(gOn);
+      sld(c2,'THRESH',kk+'thr',g?-40:-90,g?0:-20,g?.5:1,v=>v+' dB');
+      if(g)sld(c2,'RATIO',kk+'rat',1,20,.5,v=>v+':1');
+      sld(c2,'ATTACK',kk+'att',.1,100,.1,v=>v.toFixed(1)+' ms');
+      sld(c2,'RELEASE',kk+'rel',10,2000,5,v=>v+' ms');
+      m.append(c2);
+    });
   }
-}
+
 function sig(m){
   let c=E('div','card','<div class="ctitle">TEST SIGNAL GENERATOR</div>');
   const g=E('div','btn-grid4');g.style.gridTemplateColumns='repeat(3,1fr)';
