@@ -450,8 +450,8 @@ function mix(m){
 }
 function chan(m){
   const stabs=E('div','subtabs');
-['INPUT','OUTPUT','CROSSOVER','PEQ','DLY / DYN'].forEach((n,i)=>{
-   const b=E('button',i===subTab?'on':'',n);
+  ['INPUT','OUTPUT','CROSSOVER','PEQ','DLY / DYN'].forEach((n,i)=>{
+    const b=E('button',i===subTab?'on':'',n);
     b.onclick=()=>{
       subTab=i;
       if(i===0&&ch>1)ch=0;
@@ -489,13 +489,11 @@ function chan(m){
       g3.append(bPeq);
       c.append(hdr,vu,srow,g3);
 
-      /* SUB-HARMONIC SYNTH */
       const subT=E('div','ctitle','SUB-HARMONIC SYNTH');subT.style.marginTop='12px';c.append(subT);
       const gSub=E('div','btn-grid4');gSub.style.gridTemplateColumns='1fr';tog(gSub,'AKTIF (ON)',k+'sub.on');c.append(gSub);
       sld(c,'LEVEL',k+'sub.lvl',0,100,1,v=>v.toFixed(0)+' %');
       sld(c,'FREQ',k+'sub.f',50,120,5,v=>v.toFixed(0)+' Hz');
 
-      /* GRAFIK & KONTROL KOMPRESOR + GATE */
       [['KOMPRESOR','lim.','l'],['GATE','gate.','t']].forEach(([n,q,a])=>{
         const g=q=='lim.',kk=k+q,sp=E('span','ch-val');
         const dt=E('div','ctitle',n);dt.style.marginTop='12px';dt.append(sp);c.append(dt);
@@ -518,7 +516,6 @@ function chan(m){
     });
     return;
   }
-
 
   if(subTab===1){
     [2,3,4,5].forEach(idx=>{
@@ -627,6 +624,8 @@ function chan(m){
       m.append(c2);
     });
   }
+}
+
 
 function sig(m){
   let c=E('div','card','<div class="ctitle">TEST SIGNAL GENERATOR</div>');
