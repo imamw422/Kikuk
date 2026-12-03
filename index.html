@@ -6,15 +6,13 @@
 <title>IMP AUDIO DLMS</title>
 <style>
 :root{
-  --bg:#121316;--card:#1b1d22;--card2:#23262d;--brd:#2f343d;
-  --t:#f2f4f8;--m:#8b93a1;--acc:#ff8c1a;--acc2:#ffb057;
-  --grn:#25c26e;--red:#e53935;--c1:#ff4d94;--c2:#ff9800;--c3:#29b6f6;--c4:#26a69a;
+  --bg:#121316;--card:#1b1d22;--brd:#2f343d;--t:#f2f4f8;--m:#8b93a1;
+  --acc:#ff8c1a;--acc2:#ffb057;--grn:#25c26e;--red:#e53935;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0;background:var(--bg);color:var(--t);font:13px/1.35 system-ui,-apple-system,sans-serif}
 body{padding-bottom:68px}
 
-/* SPLASH SCREEN */
 #splash{position:fixed;inset:0;z-index:50;background:#141518;display:flex;flex-direction:column;justify-content:space-between;padding:22px 20px}
 #splash.hide{display:none}
 .sp-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -30,7 +28,6 @@ body{padding-bottom:68px}
 .btn-demo-link{background:none;border:none;color:#cfd6e2;font-size:13.5px;text-decoration:underline;cursor:pointer;padding:8px}
 .sp-foot{font-size:11px;color:#68707e;line-height:1.5;margin-top:4px}
 
-/* HEADER */
 header{position:sticky;top:0;z-index:20;background:#181a1f;border-bottom:1px solid #2b2f38;display:flex;align-items:center;gap:8px;padding:7px 10px}
 .hd-logo{height:30px;width:auto;object-fit:contain}
 .hd-info{display:flex;flex-direction:column;gap:2px;min-width:66px}
@@ -42,18 +39,15 @@ header{position:sticky;top:0;z-index:20;background:#181a1f;border-bottom:1px sol
 .hbtn.con{background:linear-gradient(#1f5c3a,#143d26);border-color:#2c7a4e;color:#69f0ae}
 .hbtn.con.on{background:linear-gradient(#25854e,#185934);color:#fff}
 .hbtn.ico{width:32px;padding:0;font-size:14px}
-
-/* BOTTOM NAV */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:6px;background:#14161a;border-top:1px solid #2c303a;padding:6px 8px}
 nav button{flex:1;height:50px;border-radius:6px;border:1px solid #2b303a;background:linear-gradient(#262a32,#191b20);color:var(--m);font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 nav button svg{width:18px;height:18px;fill:currentColor}
 nav button.on{color:var(--acc);border-color:#593a1e;background:linear-gradient(#2e2722,#1c1917);box-shadow:inset 0 2px 0 var(--acc)}
 
-/* MAIN & CARDS */
 main{padding:8px;max-width:100%}
 .card{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:10px;margin-bottom:9px}
 .ctitle{font-size:11.5px;font-weight:800;color:#d6dde8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
-/* MIXER FADER BANK */
+
 .fbank{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;background:#15171b;border:1px solid #282c34;border-radius:8px;padding:8px 5px;margin-bottom:9px}
 .fcol{display:flex;flex-direction:column;align-items:center;gap:6px}
 .ftrack-wrap{position:relative;width:100%;height:190px;display:flex;justify-content:center;align-items:center}
@@ -68,15 +62,10 @@ input[type=range].vfader::-webkit-slider-thumb{-webkit-appearance:none;width:28p
 .btn-on.mute{background:linear-gradient(#8e2424,#5c1515);border-color:#b71c1c;color:#ffcdd2}
 .ch-tag{width:100%;padding:6px 2px;border-radius:5px;background:#1d2026;border:1px solid #2b303a;text-align:center;font-size:10.5px;font-weight:800;color:#cfd6e2;cursor:pointer}
 
-/* ROUTING DIAGRAM */
 .rt-svg{width:100%;height:145px;display:block;background:#14161a;border:1px solid #282c34;border-radius:6px}
-
-/* SUB TABS KANAL */
 .subtabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:9px;padding-bottom:2px}
 .subtabs button{flex:1;min-width:62px;padding:8px 6px;border-radius:5px;border:1px solid #2f343e;background:#1e2128;color:#b0b8c6;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .subtabs button.on{background:var(--acc);border-color:#ffb057;color:#111}
-
-/* HORIZONTAL CONTROLS */
 .ch-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .ch-name{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px}
 .ch-name::before{content:'';width:3px;height:14px;background:var(--acc);border-radius:2px}
@@ -95,13 +84,10 @@ input[type=range].hfader::-webkit-slider-thumb{-webkit-appearance:none;width:18p
 .gbtn.red{background:linear-gradient(#4a2020,#2e1414);border-color:#7a2e2e;color:#ff8a80}
 .gbtn.red.on{background:linear-gradient(#e53935,#b71c1c);color:#fff}
 
-/* CANVAS & LEGEND */
 canvas{width:100%;height:155px;display:block;border-radius:6px;background:#111317;border:1px solid #292e38}
 .leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:7px;font-size:11px;font-weight:700;color:#cfd6e2}
 .leg span{display:flex;align-items:center;gap:5px}
 .leg i{width:11px;height:11px;border-radius:2px;display:inline-block}
-
-/* GENERAL ROWS */
 .row{display:flex;align-items:center;gap:8px;margin:7px 0}
 .row label{width:68px;flex:none;font-size:11.5px;font-weight:700;color:var(--m)}
 .row output{width:72px;flex:none;text-align:right;background:#111317;border:1px solid #2d323d;border-radius:4px;padding:6px;font:700 11.5px ui-monospace,monospace;color:var(--acc2)}
@@ -111,7 +97,6 @@ canvas{width:100%;height:155px;display:block;border-radius:6px;background:#11131
 </head>
 <body>
 
-<!-- SPLASH SCREEN -->
 <div id="splash">
   <div class="sp-top">
     <div class="sp-brand">IMP AUDIO</div>
@@ -119,7 +104,7 @@ canvas{width:100%;height:155px;display:block;border-radius:6px;background:#11131
     <button class="btn-scan-top" id="btnSplashScan">Scan</button>
   </div>
   <div class="sp-mid">
-    <img id="splashLogo" class="sp-logo" alt="IMP AUDIO LOGO">
+    <img id="splashLogo" src="logo-imp.png" class="sp-logo" alt="IMP AUDIO">
   </div>
   <div class="sp-bot">
     <div class="rot-txt">Putar HP ke mode lanskap</div>
@@ -131,9 +116,8 @@ canvas{width:100%;height:155px;display:block;border-radius:6px;background:#11131
   </div>
 </div>
 
-<!-- HEADER -->
 <header>
-  <img id="hdrLogo" class="hd-logo" alt="IMP">
+  <img id="hdrLogo" src="logo-imp.png" class="hd-logo" alt="IMP">
   <div class="hd-info">
     <span class="hd-title" id="nm">IMP AUDIO</span>
     <span class="hd-badge" id="bleBadge">OFFLINE</span>
@@ -166,33 +150,11 @@ canvas{width:100%;height:155px;display:block;border-radius:6px;background:#11131
     <span>SISTEM</span>
   </button>
 </nav>
-  <script>
-window.addEventListener('error', e => alert('BARIS ' + e.lineno + ': ' + e.message), true);
-</script>
-  window.onerror = function(msg, url, line, col) {
-  alert('ERROR JS di baris ' + line + ':\n' + msg);
-};
-
-const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
-const TRY_LOGOS = ['logo-imp.png', 'logo-imp.jpg', 'logo-imp.jpeg', 'logo-imp.webp'];
-const FALLBACK_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://w3.org" viewBox="0 0 360 150"><polygon points="180,8 290,75 180,142 70,75" fill="#181c22" stroke="#76ff03" stroke-width="5"/><text x="180" y="88" font-family="Arial Black,sans-serif" font-size="62" font-style="italic" font-weight="900" fill="#76ff03" stroke="#fff" stroke-width="2" text-anchor="middle">IMP</text><rect x="115" y="96" width="130" height="20" fill="#fff"/><text x="180" y="111" font-family="Arial Black,sans-serif" font-size="14" font-weight="900" fill="#111" text-anchor="middle" letter-spacing="3">AUDIO</text></svg>`);
-
-[$('#splashLogo'), $('#hdrLogo')].forEach(img => {
-  if (!img) return;
-  let idx = 0;
-  img.onerror = () => {
-    idx++;
-    if (idx < TRY_LOGOS.length) img.src = TRY_LOGOS[idx];
-    else { img.onerror = null; img.src = FALLBACK_SVG; }
-  };
-  img.src = TRY_LOGOS[0];
-});
-
+<script>
 const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
 const FR=[16,20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,18000,20000];
 const BC=['#ff5050','#ff8c1e','#ffd228','#50dc6e','#28d2c8','#508cff','#9664ff','#d25af0','#ff64aa'];
 const OUT_COLS=['#ff4d94','#ff9800','#29b6f6','#26a69a'];
-const TH=['IMP GREEN','ICE LUXURY','UNGU - EMAS','MERAH - BIRU','MERAH - PUTIH','BIRU - KUNING'];
 const BW=[[.7071],[.5412,1.3066],[.5098,.6013,.8999,2.5629]],BE=[[.5773],[.5219,.8055],[.5060,.5612,.7109,1.2258]];
 
 let P={},ST={slots:[0,0,0,0,0],names:[],fw:'1.10',name:'IMP AUDIO'};
@@ -200,7 +162,9 @@ let U=[],PF=[],GR=[],VU=[],tab=0,subTab=0,ch=2,bd=0;
 let M=[-90,-90,-90,-90,-90,-90],D={},R=[],pend={},sending=0,rev=0;
 let vCur=[-90,-90,-90,-90,-90,-90];
 
-const NUS_SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e',NUS_RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e',NUS_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 let bleDev=null,rxChar=null,txChar=null,rxLine='',logoAck=null;
 const enc=new TextEncoder(),dec=new TextDecoder();
 
@@ -256,7 +220,6 @@ async function startBleScan(){
     await bleWrite('DUMP\n');
   }catch(e){$('#bleStat').textContent='Tidak ketemu';$('#bleStat').style.color='#e53935';}
 }
-
 $('#btnSplashScan').onclick=startBleScan;
 $('#bleBtn').onclick=startBleScan;
 $('#btnSplashDemo').onclick=()=>{$('#splash').classList.add('hide');$('#bleBadge').textContent='DEMO';upd();gr();};
@@ -307,7 +270,6 @@ function seg(p,k,o){
   requestAnimationFrame(vuLoop);
 })();
 
-/* DSP BIQUAD MATH */
 function bq(t,f,Q,g){f=Math.min(Math.max(f,8),21600);const w=2*Math.PI*f/48000,s=Math.sin(w),c=Math.cos(w),al=s/(2*Math.max(0.1,Q));let b0,b1,b2,a0,a1,a2;if(t==0){b0=(1-c)/2;b1=1-c;b2=b0;a0=1+al;a1=-2*c;a2=1-al;}else if(t==1){b0=(1+c)/2;b1=-(1+c);b2=b0;a0=1+al;a1=-2*c;a2=1-al;}else{const A=Math.pow(10,g/40);b0=1+al*A;b1=-2*c;b2=1-al*A;a0=1+al/A;a1=-2*c;a2=1-al/A;}return[b0/a0,b1/a0,b2/a0,a1/a0,a2/a0];}
 function mag(q,f){const w=2*Math.PI*f/48000,c1=Math.cos(w),s1=Math.sin(w),c2=Math.cos(2*w),s2=Math.sin(2*w),nr=q[0]+q[1]*c1+q[2]*c2,ni=-(q[1]*s1+q[2]*s2),dr=1+q[3]*c1+q[4]*c2,di=-(q[3]*s1+q[4]*s2);return Math.sqrt((nr*nr+ni*ni)/(dr*dr+di*di)+1e-12)}
 function xoQ(k,x){const on=+P[k+x+'.on'],ty=+P[k+x+'.type'],sl=+P[k+x+'.slope'],f=+(P[k+x+'.f']||1000),t=x=='lp'?0:1;if(!on)return[];if(ty==0){if(sl==0)return[bq(t,f,.5,0)];const q=BW[sl==1?0:1];return q.concat(q).map(z=>bq(t,f,z,0))}return(ty==1?BW:BE)[sl].map(z=>bq(t,f,z,0))}
@@ -315,7 +277,6 @@ function xoFn(k){const s=xoQ(k,'hp').concat(xoQ(k,'lp'));return f=>s.reduce((m,q
 function peqFn(k){const s=[];for(let b=0;b<9;b++){const p=k+'p'+b+'.';if(+P[p+'en']&&Math.abs(+(P[p+'g']||0))>=.05)s.push(bq(2,pfx(p),+(P[p+'q']||1.4),+(P[p+'g']||0)))}return f=>s.reduce((m,q)=>m*mag(q,f),1)}
 function peqPts(k){const a=[];for(let b=0;b<9;b++){const p=k+'p'+b+'.';if(+P[p+'en'])a.push({f:pfx(p),g:+(P[p+'g']||0),c:BC[b],s:b==bd})}return a}
 
-/* PLOTS */
 function plotMultiXo(cv){
   const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
   x.fillStyle='#111317';x.fillRect(0,0,W,H);
@@ -350,8 +311,6 @@ function plot(cv,fn,lo,hi,pts,col){
   x.stroke();
   pts.forEach(p=>{x.fillStyle=p.c;x.beginPath();x.arc(X(p.f),Y(p.g),p.s?11:7,0,7);x.fill()});
 }
-
-/* TAB 0: MIXER */
 function mix(m){
   const fb=E('div','fbank');
   const names=['IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4'];
@@ -379,7 +338,6 @@ function mix(m){
   });
   m.append(fb);
 
-  /* ROUTING DIAGRAM SVG */
   const rtCard=E('div','card');
   rtCard.innerHTML=`
   <svg class="rt-svg" viewBox="0 0 360 140">
@@ -449,7 +407,6 @@ function mix(m){
   U.push(drawRt);GR.push(drawRt);
   m.append(rtCard);
 
-  /* MAGNITUDE XOVER CARD */
   const xoCard=E('div','card','<div class="ctitle">Magnitude Xover</div>');
   const cv=E('canvas');cv.style.height='130px';
   xoCard.append(cv);
@@ -459,7 +416,6 @@ function mix(m){
   GR.push(()=>plotMultiXo(cv));
   m.append(xoCard);
 }
-/* TAB 1: KANAL (INPUT / OUTPUT / CROSSOVER / PEQ / DELAY) */
 function chan(m){
   const stabs=E('div','subtabs');
   ['INPUT','OUTPUT','CROSSOVER','PEQ','DELAY'].forEach((n,i)=>{
@@ -474,7 +430,6 @@ function chan(m){
   });
   m.append(stabs);
 
-  /* SUB 0: INPUT A & B */
   if(subTab===0){
     [0,1].forEach(idx=>{
       const k='i'+idx+'.';
@@ -513,7 +468,6 @@ function chan(m){
     return;
   }
 
-  /* SUB 1: OUTPUT 1..4 */
   if(subTab===1){
     [2,3,4,5].forEach(idx=>{
       const k='o'+(idx-1)+'.';
@@ -550,7 +504,6 @@ function chan(m){
     return;
   }
 
-  /* PILIH KANAL AKTIF UNTUK XOVER / PEQ / DELAY */
   const chSel=E('div','btn-grid4');chSel.style.gridTemplateColumns=subTab===3?'repeat(6,1fr)':'repeat(4,1fr)';
   chSel.style.marginBottom='8px';
   const list=subTab===3?['IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4']:['OUT 1','OUT 2','OUT 3','OUT 4'];
@@ -563,7 +516,6 @@ function chan(m){
   m.append(chSel);
   const k=K(ch);
 
-  /* SUB 2: CROSSOVER */
   if(subTab===2){
     const c=E('div','card','<div class="ctitle">CROSSOVER — OUT '+(ch-1)+'</div>');
     const cv=E('canvas');c.append(cv);
@@ -578,7 +530,6 @@ function chan(m){
     m.append(c);
   }
 
-  /* SUB 3: PEQ 9 BAND */
   if(subTab===3){
     const labelCh=ch<2?('IN '+(ch===0?'A':'B')):('OUT '+(ch-1));
     const c=E('div','card','<div class="ctitle">PEQ 9 BAND — '+labelCh+'</div>');
@@ -600,12 +551,11 @@ function chan(m){
     m.append(c);
   }
 
-  /* SUB 4: DELAY & LIMITER */
   if(subTab===4){
     const c=E('div','card','<div class="ctitle">DELAY ALIGNMENT — OUT '+(ch-1)+'</div>');
     sld(c,'DELAY',k+'dly',0,300,.1,v=>v.toFixed(1)+' ms');
     const cm=E('div','ch-val');cm.style.marginTop='6px';c.append(cm);
-    U.push(()=>cm.textContent='Jarak Akustik: '+((+(P[k+'dly']??0))*34.3).toFixed(1)+' cm');
+    U.push(()=>{const d=+(P[k+'dly']??0);cm.textContent='Jarak Akustik: '+(d*34.3).toFixed(1)+' cm';});
     m.append(c);
 
     const c2=E('div','card','<div class="ctitle">LIMITER — OUT '+(ch-1)+'</div>');
@@ -617,8 +567,6 @@ function chan(m){
     m.append(c2);
   }
 }
-
-/* TAB 2: SINYAL & RTA */
 function sig(m){
   let c=E('div','card','<div class="ctitle">TEST SIGNAL GENERATOR</div>');
   const g=E('div','btn-grid4');g.style.gridTemplateColumns='repeat(3,1fr)';
@@ -643,7 +591,7 @@ function sig(m){
     x.fillText('25Hz',6,H-3);x.fillText('1kHz',W/2-18,H-3);x.fillText('18kHz',W-58,H-3);
   });
 }
-/* TAB 3: SISTEM & PRESET */
+
 function sys(m){
   let c=E('div','card','<div class="ctitle">PRESET MEMORY</div>');
   for(let i=0;i<5;i++){
