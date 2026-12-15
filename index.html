@@ -191,7 +191,7 @@ function handleBleLine(l){
   }
   else if(l.startsWith('K:')){const eq=l.indexOf('=');if(eq>2)P[l.slice(2,eq)]=parseFloat(l.slice(eq+1));}
   else if(l.startsWith('SYS:')){try{Object.assign(ST,JSON.parse(l.slice(4)));$('#nm').textContent=ST.name||'IMP AUDIO';upd();}catch(e){}}
-  else if(l==='SYNC_DONE'){upd();gr();msg('SINKRON 100%');}
+  else if(l==='SYNC_DONE'){upd();gr();msg('SYNC');}
   else if(l.startsWith('MSG:'))msg(l.slice(4));
   else if(l==='LNEXT'&&logoAck){logoAck();logoAck=null;}
 }
