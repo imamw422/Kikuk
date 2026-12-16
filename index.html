@@ -159,15 +159,16 @@ canvas{width:100%;height:155px;display:block;border-radius:6px;background:#11131
 </nav>
 <script>
 const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
-const FR=[16,20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,18000,20000];
-const BC=['#ff5050','#ff8c1e','#ffd228','#50dc6e','#28d2c8','#508cff','#9664ff','#d25af0','#ff64aa'];
-const OUT_COLS=['#ff4d94','#ff9800','#29b6f6','#26a69a'];
-const BW=[[.7071],[.5412,1.3066],[.5098,.6013,.8999,2.5629]],BE=[[.5773],[.5219,.8055],[.5060,.5612,.7109,1.2258]];
+const FR=new Array(16,20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,18000,20000);
+const BC=new Array('#ff5050','#ff8c1e','#ffd228','#50dc6e','#28d2c8','#508cff','#9664ff','#d25af0','#ff64aa');
+const OUT_COLS=new Array('#ff4d94','#ff9800','#29b6f6','#26a69a');
+const BW=new Array(new Array(.7071),new Array(.5412,1.3066),new Array(.5098,.6013,.8999,2.5629));
+const BE=new Array(new Array(.5773),new Array(.5219,.8055),new Array(.5060,.5612,.7109,1.2258));
 
-let P={},ST={slots:[0,0,0,0,0],names:[],fw:'1.10',name:'IMP AUDIO'};
-let U=[],PF=[],GR=[],VU=[],tab=0,subTab=0,ch=2,bd=0;
-let M=[-90,-90,-90,-90,-90,-90],D={},R=[],pend={},sending=0,rev=0;
-let vCur=[-90,-90,-90,-90,-90,-90];
+let P={},ST={slots:new Array(0,0,0,0,0),names:new Array(),fw:'1.10',name:'IMP AUDIO'};
+let U=new Array(),PF=new Array(),GR=new Array(),VU=new Array(),tab=0,subTab=0,ch=2,bd=0;
+let M=new Array(-90,-90,-90,-90,-90,-90),D={},R=new Array(),pend={},sending=0,rev=0;
+let vCur=new Array(-90,-90,-90,-90,-90,-90);
 
 const NUS_SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
 const NUS_RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
@@ -185,28 +186,24 @@ async function bleWrite(str){
   }
 }
 
-// Fungsi kirim sinkron (menunggu konfirmasi BLE & beri jeda napas untuk ESP32)
 async function bleWriteLogo(str){
   if(!rxChar)return;
   const data=enc.encode(str);
-  const step=240; // Sesuai MTU 256 ESP32 (maks payload ~253 byte)
+  const step=240;
   for(let i=0;i<data.length;i+=step){
     const c=data.subarray(i,i+step);
-    const isLastChunk=(i+step>=data.length);
-    if(!isLastChunk && rxChar.writeValueWithoutResponse){
-      // Potongan awal meluncur cepat tanpa nunggu ACK hardware
+    const isLast=(i+step>=data.length);
+    if(!isLast && rxChar.writeValueWithoutResponse){
       await rxChar.writeValueWithoutResponse(c);
     }else{
-      // Potongan terakhir (penutup \n) pakai WithResponse agar sinkron
       if(rxChar.writeValueWithResponse)await rxChar.writeValueWithResponse(c);
       else await rxChar.writeValue(c);
     }
   }
 }
-
 function handleBleLine(l){
   if(l.startsWith('M:')){
-    if(isUploadingLogo)return; // Tahan update meter selama upload logo
+    if(isUploadingLogo)return;
     try{
       const r=JSON.parse(l.slice(2));
       M=r.m||M; D=r;
@@ -227,7 +224,7 @@ async function startBleScan(){
   if(!navigator.bluetooth){alert('Browser tidak mendukung Bluetooth! Gunakan Google Chrome di HP Android.');return;}
   try{
     $('#bleStat').textContent='Memindai...';$('#bleStat').style.color='#ff9800';
-    bleDev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS_SVC]}]});
+    bleDev=await navigator.bluetooth.requestDevice({filters:new Array({services:new Array(NUS_SVC)})});
     bleDev.addEventListener('gattserverdisconnected',()=>{
       rxChar=null;
       $('#bleBtn').classList.remove('on');$('#bleBtn').textContent='CONNECT';
@@ -258,8 +255,7 @@ const upd=()=>U.forEach(f=>f()),gr=()=>GR.forEach(f=>f()),K=c=>c<2?'i'+c+'.':'o'
 const pfx=p=>+(P[p+'fx']??FR[+(P[p+'fi']??18)]);
 const fq=f=>f>=1000?(f/1000).toFixed(2)+' kHz':f.toFixed(f<100?1:0)+' Hz';
 const msg=t=>{const b=$('#bleBadge');b.textContent=t;setTimeout(()=>{b.textContent=rxChar?'ONLINE':'OFFLINE'},2200)};
-
-async function pump(){if(sending||!rxChar)return;sending=1;while(Object.keys(pend).length>0){const batch=pend;pend={};const body=Object.entries(batch).map(([k,v])=>k+'='+v).join('&')+'\n';try{await bleWrite(body);}catch(e){}}sending=0;}
+async function pump(){if(sending||!rxChar)return;sending=1;while(Object.keys(pend).length>0){const batch=pend;pend={};const body=Object.entries(batch).map(kv=>kv[0]+'='+kv[1]).join('&')+'\n';try{await bleWrite(body);}catch(e){}}sending=0;}
 function put(k,v){P[k]=v;pend[k]=v;pump();gr();}
 
 function sld(p,lb,k,mn,mx,st,fm){
@@ -296,24 +292,23 @@ function seg(p,k,o){
   for(let i=0;i<VU.length;i++)VU[i]();
   requestAnimationFrame(vuLoop);
 })();
-
-function bq(t,f,Q,g){f=Math.min(Math.max(f,8),21600);const w=2*Math.PI*f/48000,s=Math.sin(w),c=Math.cos(w),al=s/(2*Math.max(0.1,Q));let b0,b1,b2,a0,a1,a2;if(t==0){b0=(1-c)/2;b1=1-c;b2=b0;a0=1+al;a1=-2*c;a2=1-al;}else if(t==1){b0=(1+c)/2;b1=-(1+c);b2=b0;a0=1+al;a1=-2*c;a2=1-al;}else{const A=Math.pow(10,g/40);b0=1+al*A;b1=-2*c;b2=1-al*A;a0=1+al/A;a1=-2*c;a2=1-al/A;}return[b0/a0,b1/a0,b2/a0,a1/a0,a2/a0];}
+function bq(t,f,Q,g){f=Math.min(Math.max(f,8),21600);const w=2*Math.PI*f/48000,s=Math.sin(w),c=Math.cos(w),al=s/(2*Math.max(0.1,Q));let b0,b1,b2,a0,a1,a2;if(t==0){b0=(1-c)/2;b1=1-c;b2=b0;a0=1+al;a1=-2*c;a2=1-al;}else if(t==1){b0=(1+c)/2;b1=-(1+c);b2=b0;a0=1+al;a1=-2*c;a2=1-al;}else{const A=Math.pow(10,g/40);b0=1+al*A;b1=-2*c;b2=1-al*A;a0=1+al/A;a1=-2*c;a2=1-al/A;}return new Array(b0/a0,b1/a0,b2/a0,a1/a0,a2/a0);}
 function mag(q,f){const w=2*Math.PI*f/48000,c1=Math.cos(w),s1=Math.sin(w),c2=Math.cos(2*w),s2=Math.sin(2*w),nr=q[0]+q[1]*c1+q[2]*c2,ni=-(q[1]*s1+q[2]*s2),dr=1+q[3]*c1+q[4]*c2,di=-(q[3]*s1+q[4]*s2);return Math.sqrt((nr*nr+ni*ni)/(dr*dr+di*di)+1e-12)}
-function xoQ(k,x){const on=+P[k+x+'.on'],ty=+P[k+x+'.type'],sl=+P[k+x+'.slope'],f=+(P[k+x+'.f']||1000),t=x=='lp'?0:1;if(!on)return[];if(ty==0){if(sl==0)return[bq(t,f,.5,0)];const q=BW[sl==1?0:1];return q.concat(q).map(z=>bq(t,f,z,0))}return(ty==1?BW:BE)[sl].map(z=>bq(t,f,z,0))}
+function xoQ(k,x){const on=+P[k+x+'.on'],ty=+P[k+x+'.type'],sl=+P[k+x+'.slope'],f=+(P[k+x+'.f']||1000),t=x=='lp'?0:1;if(!on)return new Array();if(ty==0){if(sl==0)return new Array(bq(t,f,.5,0));const q=BW[sl==1?0:1];return q.concat(q).map(z=>bq(t,f,z,0))}return(ty==1?BW:BE)[sl].map(z=>bq(t,f,z,0))}
 function xoFn(k){const s=xoQ(k,'hp').concat(xoQ(k,'lp'));return f=>s.reduce((m,q)=>m*mag(q,f),1)}
-function peqFn(k){const s=[];for(let b=0;b<9;b++){const p=k+'p'+b+'.';if(+P[p+'en']&&Math.abs(+(P[p+'g']||0))>=.05)s.push(bq(2,pfx(p),+(P[p+'q']||1.4),+(P[p+'g']||0)))}return f=>s.reduce((m,q)=>m*mag(q,f),1)}
-function peqPts(k){const a=[];for(let b=0;b<9;b++){const p=k+'p'+b+'.';if(+P[p+'en'])a.push({f:pfx(p),g:+(P[p+'g']||0),c:BC[b],s:b==bd})}return a}
+function peqFn(k){const s=new Array();for(let b=0;b<9;b++){const p=k+'p'+b+'.';if(+P[p+'en']&&Math.abs(+(P[p+'g']||0))>=.05)s.push(bq(2,pfx(p),+(P[p+'q']||1.4),+(P[p+'g']||0)))}return f=>s.reduce((m,q)=>m*mag(q,f),1)}
+function peqPts(k){const a=new Array();for(let b=0;b<9;b++){const p=k+'p'+b+'.';if(+P[p+'en'])a.push({f:pfx(p),g:+(P[p+'g']||0),c:BC[b],s:b==bd})}return a}
 
 function plotMultiXo(cv){
   const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
   x.fillStyle='#111317';x.fillRect(0,0,W,H);
   const X=f=>Math.log(f/20)/Math.log(1000)*(W-24)+18,Y=d=>(6-Math.min(6,Math.max(-36,d)))/42*(H-24)+8;
   x.strokeStyle='#232832';x.lineWidth=1;
-  [20,100,1000,10000].forEach(f=>{x.beginPath();x.moveTo(X(f),6);x.lineTo(X(f),H-16);x.stroke()});
-  [0,-12,-24,-36].forEach(d=>{x.beginPath();x.moveTo(18,Y(d));x.lineTo(W-6,Y(d));x.stroke()});
+  new Array(20,100,1000,10000).forEach(f=>{x.beginPath();x.moveTo(X(f),6);x.lineTo(X(f),H-16);x.stroke()});
+  new Array(0,-12,-24,-36).forEach(d=>{x.beginPath();x.moveTo(18,Y(d));x.lineTo(W-6,Y(d));x.stroke()});
   x.fillStyle='#6c7584';x.font='18px ui-monospace,monospace';
-  [0,-12,-24,-36].forEach(d=>x.fillText(d,2,Y(d)+5));
-  [['20',20],['100',100],['1k',1000],['10k',10000]].forEach(([t,f])=>x.fillText(t,X(f)-8,H-2));
+  new Array(0,-12,-24,-36).forEach(d=>x.fillText(d,2,Y(d)+5));
+  new Array(new Array('20',20),new Array('100',100),new Array('1k',1000),new Array('10k',10000)).forEach(p=>x.fillText(p[0],X(p[1])-8,H-2));
   for(let o=0;o<4;o++){
     const fn=xoFn('o'+(o+1)+'.');
     x.strokeStyle=OUT_COLS[o];x.lineWidth=3.5;x.beginPath();
@@ -331,20 +326,21 @@ function plot(cv,fn,lo,hi,pts,col){
   x.fillStyle='#111317';x.fillRect(0,0,W,H);
   const X=f=>Math.log(f/20)/Math.log(1000)*(W-1),Y=d=>(hi-Math.min(hi,Math.max(lo,d)))/(hi-lo)*(H-8)+4;
   x.strokeStyle='#232832';x.lineWidth=1;
-  [50,100,200,500,1e3,2e3,5e3,1e4].forEach(f=>{x.beginPath();x.moveTo(X(f),0);x.lineTo(X(f),H);x.stroke()});
+  new Array(50,100,200,500,1e3,2e3,5e3,1e4).forEach(f=>{x.beginPath();x.moveTo(X(f),0);x.lineTo(X(f),H);x.stroke()});
   x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke();
   x.strokeStyle=col;x.lineWidth=3.5;x.beginPath();
   for(let i=0;i<W;i+=3){const f=20*Math.pow(1000,i/(W-1)),y=Y(20*Math.log10(fn(f)));i?x.lineTo(i,y):x.moveTo(i,y)}
   x.stroke();
   pts.forEach(p=>{x.fillStyle=p.c;x.beginPath();x.arc(X(p.f),Y(p.g),p.s?11:7,0,7);x.fill()});
 }
-  function plotDyn(cv,k,isLim,out,chIdx){
+
+function plotDyn(cv,k,isLim,out,chIdx){
   const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
   x.fillStyle='#111317';x.fillRect(0,0,W,H);
   const X=d=>((d+90)/90)*(W-24)+16,Y=d=>H-16-((d+90)/90)*(H-24);
   x.strokeStyle='#232832';x.lineWidth=1;
-  [-80,-60,-40,-20,0].forEach(d=>{x.beginPath();x.moveTo(X(d),8);x.lineTo(X(d),H-16);x.stroke();x.beginPath();x.moveTo(16,Y(d));x.lineTo(W-8,Y(d));x.stroke()});
-  x.strokeStyle='#3d4654';x.setLineDash([6,6]);x.beginPath();x.moveTo(X(-90),Y(-90));x.lineTo(X(0),Y(0));x.stroke();x.setLineDash([]);
+  new Array(-80,-60,-40,-20,0).forEach(d=>{x.beginPath();x.moveTo(X(d),8);x.lineTo(X(d),H-16);x.stroke();x.beginPath();x.moveTo(16,Y(d));x.lineTo(W-8,Y(d));x.stroke()});
+  x.strokeStyle='#3d4654';x.setLineDash(new Array(6,6));x.beginPath();x.moveTo(X(-90),Y(-90));x.lineTo(X(0),Y(0));x.stroke();x.setLineDash(new Array());
   const on=+P[k+(isLim?'lim.on':'gate.on')],thr=+(P[k+(isLim?'lim.thr':'gate.thr')]||(isLim?-10:-70)),rat=Math.max(1,+(P[k+'lim.rat']||4)),knee=(isLim&&!out)?Math.max(0,+(P[k+'lim.knee']||0)):0,mk=(isLim&&!out)?+(P[k+'lim.mk']||0):0;
   x.strokeStyle=on?(isLim?'#25c26e':'#ff9800'):'#5c6b7e';x.lineWidth=4;x.beginPath();
   for(let d=-90;d<=0;d+=1){
@@ -369,12 +365,10 @@ function plot(cv,fn,lo,hi,pts,col){
   }
   x.fillStyle='#ffb057';x.font='bold 20px sans-serif';x.fillText('THR '+thr+'dB',X(thr)+6,26);
 }
-
 function mix(m){
   const fb=E('div','fbank');
-  const names=['IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4'];
-  // Pemetaan indeks array GR dari ESP32: IN A=4, IN B=5, OUT 1..4 = 0..3
-  const grMap = new Array(4, 5, 0, 1, 2, 3);
+  const names=new Array('IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4');
+  const grMap=new Array(4,5,0,1,2,3);
 
   names.forEach((nm,idx)=>{
     const k=K(idx);
@@ -391,12 +385,10 @@ function mix(m){
       const pct=v<=-50?0:Math.min(100,Math.max(0,(v+50)*2));
       vuBar.style.height=pct+'%';
 
-      // Ambil nilai Gain Reduction Limiter/Comp (D.l) dan Gate (D.t)
       const gIdx=grMap[idx];
       const limGr=(D.l&&D.l[gIdx])?+D.l[gIdx]:0;
       const gateGr=(D.t&&D.t[gIdx])?+D.t[gIdx]:0;
       const maxGr=Math.max(limGr,gateGr);
-      // Skala visual 0 dB s/d 24 dB GR -> 0% s/d 100% tinggi bar
       const grPct=maxGr<=0.1?0:Math.min(100,(maxGr/24)*100);
       grBar.style.height=grPct+'%';
       grLbl.classList.toggle('on',maxGr>0.2);
@@ -418,7 +410,7 @@ function mix(m){
     fb.append(col);
   });
   m.append(fb);
-  
+
   const rtCard=E('div','card');
   rtCard.innerHTML=`
   <svg class="rt-svg" viewBox="0 0 360 140">
@@ -478,7 +470,7 @@ function mix(m){
   </svg>`;
 
   const drawRt=()=>{
-    const ys=[18,50,82,114];let d='';
+    const ys=new Array(18,50,82,114);let d='';
     for(let o=0;o<4;o++){
       const src=Number(P['o'+(o+1)+'.src']||0);
       if(src===0||src===2)d+=`M172,35 C188,35 188,${ys[o]} 204,${ys[o]} `;
@@ -493,7 +485,7 @@ function mix(m){
   const cv=E('canvas');cv.style.height='130px';
   xoCard.append(cv);
   const leg=E('div','leg');
-  ['Out-1','Out-2','Out-3','Out-4'].forEach((n,i)=>{leg.innerHTML+=`<span><i style="background:${OUT_COLS[i]}"></i>${n}</span>`;});
+  new Array('Out-1','Out-2','Out-3','Out-4').forEach((n,i)=>{leg.innerHTML+=`<span><i style="background:${OUT_COLS[i]}"></i>${n}</span>`;});
   xoCard.append(leg);
   GR.push(()=>plotMultiXo(cv));
   m.append(xoCard);
@@ -501,7 +493,7 @@ function mix(m){
 
 function chan(m){
   const stabs=E('div','subtabs');
-  ['INPUT','OUTPUT','CROSSOVER','PEQ','DLY / DYN'].forEach((n,i)=>{
+  new Array('INPUT','OUTPUT','CROSSOVER','PEQ','DLY / DYN').forEach((n,i)=>{
     const b=E('button',i===subTab?'on':'',n);
     b.onclick=()=>{
       subTab=i;
@@ -514,7 +506,7 @@ function chan(m){
   m.append(stabs);
 
   if(subTab===0){
-    [0,1].forEach(idx=>{
+    new Array(0,1).forEach(idx=>{
       const k='i'+idx+'.',j=4+idx;
       const c=E('div','card');
       const hdr=E('div','ch-hdr');
@@ -545,7 +537,8 @@ function chan(m){
       sld(c,'LEVEL',k+'sub.lvl',0,100,1,v=>v.toFixed(0)+' %');
       sld(c,'FREQ',k+'sub.f',50,120,5,v=>v.toFixed(0)+' Hz');
 
-      [['KOMPRESOR','lim.','l'],['GATE','gate.','t']].forEach(([n,q,a])=>{
+      new Array(new Array('KOMPRESOR','lim.','l'),new Array('GATE','gate.','t')).forEach(item=>{
+        const n=item[0],q=item[1],a=item[2];
         const g=q=='lim.',kk=k+q,sp=E('span','ch-val');
         const dt=E('div','ctitle',n);dt.style.marginTop='12px';dt.append(sp);c.append(dt);
         const dcv=E('canvas');dcv.style.height='120px';c.append(dcv);
@@ -569,7 +562,7 @@ function chan(m){
   }
 
   if(subTab===1){
-    [2,3,4,5].forEach(idx=>{
+    new Array(2,3,4,5).forEach(idx=>{
       const k='o'+(idx-1)+'.';
       const c=E('div','card');
       const hdr=E('div','ch-hdr');
@@ -579,7 +572,7 @@ function chan(m){
       VU.push(()=>{const v=vCur[idx];vuI.style.width=(v<=-50?0:Math.min(100,(v+50)*2))+'%';});
 
       const srcRow=E('div','btn-grid4');srcRow.style.gridTemplateColumns='repeat(3,1fr)';
-      seg(srcRow,k+'src',['IN A','IN B','A+B']);
+      seg(srcRow,k+'src',new Array('IN A','IN B','A+B'));
 
       const srow=E('div','hslider-row');
       const bMin=E('button','step-btn','<'),bMax=E('button','step-btn','>');
@@ -598,15 +591,14 @@ function chan(m){
       const bPeq=E('button','gbtn','PEQ');bPeq.onclick=()=>{ch=idx;subTab=3;go(1);};
       g4.append(bXo,bPeq);
 
-      c.append(hdr,srcRow,srow,g4);
+      c.append(hdr,vu,srcRow,srow,g4);
       m.append(c);
     });
     return;
   }
-
   const chSel=E('div','btn-grid4');chSel.style.gridTemplateColumns=subTab===3?'repeat(6,1fr)':'repeat(4,1fr)';
   chSel.style.marginBottom='8px';
-  const list=subTab===3?['IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4']:['OUT 1','OUT 2','OUT 3','OUT 4'];
+  const list=subTab===3?new Array('IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4'):new Array('OUT 1','OUT 2','OUT 3','OUT 4');
   list.forEach((n,i)=>{
     const target=subTab===3?i:i+2;
     const b=E('button','gbtn'+(ch===target?' on':''),n);
@@ -619,12 +611,12 @@ function chan(m){
   if(subTab===2){
     const c=E('div','card','<div class="ctitle">CROSSOVER — OUT '+(ch-1)+'</div>');
     const cv=E('canvas');c.append(cv);
-    GR.push(()=>plot(cv,xoFn(k),-36,6,[],OUT_COLS[ch-2]));
-    [['hp','HPF'],['lp','LPF']].forEach(([x,n])=>{
-      const kk=k+x+'.';
+    GR.push(()=>plot(cv,xoFn(k),-36,6,new Array(),OUT_COLS[ch-2]));
+    new Array(new Array('hp','HPF'),new Array('lp','LPF')).forEach(item=>{
+      const x=item[0],n=item[1],kk=k+x+'.';
       c.append(E('div','ctitle',n+' FILTER'));
-      const g1=E('div','btn-grid4');tog(g1,'ON',kk+'on');seg(g1,kk+'type',['Linkw-R','Butter','Bessel']);c.append(g1);
-      const g2=E('div','btn-grid4');g2.style.gridTemplateColumns='repeat(3,1fr)';seg(g2,kk+'slope',['12 dB','24 dB','48 dB']);c.append(g2);
+      const g1=E('div','btn-grid4');tog(g1,'ON',kk+'on');seg(g1,kk+'type',new Array('Linkw-R','Butter','Bessel'));c.append(g1);
+      const g2=E('div','btn-grid4');g2.style.gridTemplateColumns='repeat(3,1fr)';seg(g2,kk+'slope',new Array('12 dB','24 dB','48 dB'));c.append(g2);
       lsl(c,'FREQ',kk+'f');
     });
     m.append(c);
@@ -659,7 +651,8 @@ function chan(m){
     U.push(()=>{const d=+(P[k+'dly']??0);cm.textContent='Jarak Akustik: '+(d*34.3).toFixed(1)+' cm';});
     m.append(c);
 
-    [['LIMITER','lim.','l'],['GATE','gate.','t']].forEach(([n,q,a])=>{
+    new Array(new Array('LIMITER','lim.','l'),new Array('GATE','gate.','t')).forEach(item=>{
+      const n=item[0],q=item[1],a=item[2];
       const g=q=='lim.',kk=k+q,sp=E('span','ch-val');
       const c2=E('div','card','<div class="ctitle">'+n+' — OUT '+(ch-1)+'</div>');
       c2.firstChild.append(sp);
@@ -677,11 +670,10 @@ function chan(m){
   }
 }
 
-
 function sig(m){
   let c=E('div','card','<div class="ctitle">TEST SIGNAL GENERATOR</div>');
   const g=E('div','btn-grid4');g.style.gridTemplateColumns='repeat(3,1fr)';
-  seg(g,'gen',['OFF','WHITE','PINK']);c.append(g);
+  seg(g,'gen',new Array('OFF','WHITE','PINK'));c.append(g);
   sld(c,'LEVEL','genl',-60,0,1,v=>v+' dB');
   m.append(c);
 
@@ -702,7 +694,6 @@ function sig(m){
     x.fillText('25Hz',6,H-3);x.fillText('1kHz',W/2-18,H-3);x.fillText('18kHz',W-58,H-3);
   });
 }
-
 function sys(m){
   let c=E('div','card','<div class="ctitle">PRESET MEMORY</div>');
   for(let i=0;i<5;i++){
@@ -719,26 +710,58 @@ function sys(m){
 
   c=E('div','card','<div class="ctitle">LOGO BOOTING LCD (320x240)</div>');
   const lb=E('div','lbox'),pv=E('canvas');pv.id='lprev';pv.width=160;pv.height=128;
+  pv.style.touchAction='none';pv.style.cursor='grab';
   const pctx=pv.getContext('2d');pctx.fillStyle='#000';pctx.fillRect(0,0,160,128);pctx.fillStyle='#ff9800';pctx.font='bold 12px sans-serif';pctx.fillText('PREVIEW LOGO',34,68);
   const col=E('div');col.style.cssText='flex:1;display:flex;flex-direction:column;gap:6px';
   const bPick=E('button','gbtn','1. Pilih Gambar'),fi=E('input');fi.type='file';fi.accept='image/*';fi.style.display='none';
+
+  const modeRow=E('div','btn-grid4');modeRow.style.gridTemplateColumns='1fr 1fr';modeRow.style.marginTop='0';
+  const bCrop=E('button','gbtn on','PENUH (CROP)');
+  const bFit=E('button','gbtn','UTUH (FIT)');
+  modeRow.append(bCrop,bFit);
+
+  const zRow=E('div','row');zRow.style.margin='2px 0';
+  const zLbl=E('label','','ZOOM');zLbl.style.width='40px';
+  const zSl=E('input','hfader');zSl.type='range';zSl.min=50;zSl.max=250;zSl.value=100;zSl.style.height='24px';
+  zRow.append(zLbl,zSl);
+
   const bUp=E('button','gbtn on','2. Kirim ke LCD'),bRs=E('button','gbtn red','Reset Logo');
-  let rgbBuf=null;
+  let rgbBuf=null,curImg=null,cropMode=true,imgZoom=1.0,panX=0,panY=0,dragStart=null;
+
+  const renderLogoPreview=()=>{
+    if(!curImg)return;
+    pctx.fillStyle='#000';pctx.fillRect(0,0,160,128);
+    const baseSc=cropMode?Math.max(160/curImg.width,128/curImg.height):Math.min(160/curImg.width,128/curImg.height);
+    const sc=baseSc*imgZoom;
+    const nw=curImg.width*sc,nh=curImg.height*sc;
+    pctx.drawImage(curImg,(160-nw)/2+panX,(128-nh)/2+panY,nw,nh);
+    const d=pctx.getImageData(0,0,160,128).data;rgbBuf=new Uint8Array(160*128*2);
+    for(let i=0,j=0;i<d.length;i+=4,j+=2){const c565=((d[i]&0xF8)<<8)|((d[i+1]&0xFC)<<3)|(d[i+2]>>3);rgbBuf[j]=c565&0xFF;rgbBuf[j+1]=(c565>>8)&0xFF;}
+  };
+
+  bCrop.onclick=()=>{cropMode=true;imgZoom=1.0;zSl.value=100;panX=0;panY=0;bCrop.classList.add('on');bFit.classList.remove('on');renderLogoPreview();};
+  bFit.onclick=()=>{cropMode=false;imgZoom=1.0;zSl.value=100;panX=0;panY=0;bFit.classList.add('on');bCrop.classList.remove('on');renderLogoPreview();};
+  zSl.oninput=()=>{imgZoom=(+zSl.value)/100;renderLogoPreview();};
+
+  const getPt=e=>e.touches?{x:e.touches[0].clientX,y:e.touches[0].clientY}:{x:e.clientX,y:e.clientY};
+  const onDown=e=>{if(!curImg)return;dragStart=getPt(e);};
+  const onMove=e=>{if(!dragStart||!curImg)return;e.preventDefault();const p=getPt(e);panX+=(p.x-dragStart.x);panY+=(p.y-dragStart.y);dragStart=p;renderLogoPreview();};
+  const onUp=()=>{dragStart=null;};
+  pv.addEventListener('mousedown',onDown);window.addEventListener('mousemove',onMove);window.addEventListener('mouseup',onUp);
+  pv.addEventListener('touchstart',onDown,{passive:false});pv.addEventListener('touchmove',onMove,{passive:false});pv.addEventListener('touchend',onUp);
+
   bPick.onclick=()=>fi.click();
   fi.onchange=e=>{
     const f=e.target.files[0];if(!f)return;
     const img=new Image();
     img.onload=()=>{
-      pctx.fillStyle='#000';pctx.fillRect(0,0,160,128);
-      const sc=Math.min(160/img.width,128/img.height);
-      const nw=img.width*sc,nh=img.height*sc;
-      pctx.drawImage(img,(160-nw)/2,(128-nh)/2,nw,nh);
-      const d=pctx.getImageData(0,0,160,128).data;rgbBuf=new Uint8Array(160*128*2);
-      for(let i=0,j=0;i<d.length;i+=4,j+=2){const c565=((d[i]&0xF8)<<8)|((d[i+1]&0xFC)<<3)|(d[i+2]>>3);rgbBuf[j]=c565&0xFF;rgbBuf[j+1]=(c565>>8)&0xFF;}
+      curImg=img;imgZoom=1.0;zSl.value=100;panX=0;panY=0;
+      renderLogoPreview();
       msg('SIAP KIRIM');
     };
     img.src=URL.createObjectURL(f);
   };
+
   bUp.onclick=async()=>{
     if(!rxChar){alert('Hubungkan Bluetooth terlebih dahulu!');return}
     if(!rgbBuf){alert('Pilih gambar terlebih dahulu!');return}
@@ -785,12 +808,13 @@ function sys(m){
   };
 
   bRs.onclick=()=>{if(confirm('Kembalikan logo ke default?'))bleWrite('LOGO:reset\n')};
-  col.append(fi,bPick,bUp,bRs);lb.append(pv,col);c.append(lb);m.append(c);
-  }
-const V=[mix,chan,sig,sys];
+  col.append(fi,bPick,modeRow,zRow,bUp,bRs);lb.append(pv,col);c.append(lb);m.append(c);
+}
+
+const V=new Array(mix,chan,sig,sys);
 function go(t){
   const y=scrollY;if(t!=null)tab=t;
-  U=[];PF=[];GR=[];VU=[];
+  U=new Array();PF=new Array();GR=new Array();VU=new Array();
   $('#v').innerHTML='';
   V[tab]($('#v'));
   document.querySelectorAll('#nv button').forEach((b,i)=>b.classList.toggle('on',i===tab));
