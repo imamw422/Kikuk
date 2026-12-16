@@ -708,6 +708,12 @@ function sys(m){
     U.push(()=>{st.textContent=(ST.names&&ST.names[i])||(ST.slots[i]?'TERISI':'KOSONG');st.style.color=ST.slots[i]?'#25c26e':'#8b93a1';});
   }
   m.append(c);
+  c=E('div','card','<div class="ctitle">SCREENSAVER LCD</div>');
+  const gSs=E('div','btn-grid4');gSs.style.gridTemplateColumns='1fr';
+  tog(gSs,'AKTIFKAN SCREENSAVER','ss.on');c.append(gSs);
+  sld(c,'WAKTU','ss.sec',10,300,10,v=>v+' dtk');
+  m.append(c);
+
 
   c=E('div','card','<div class="ctitle">LOGO BOOTING LCD (320x240)</div>');
   const lb=E('div','lbox'),pv=E('canvas');pv.id='lprev';pv.width=320;pv.height=240;
