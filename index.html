@@ -55,6 +55,13 @@ main{padding:8px;max-width:100%}
 .fscale span::after{content:' -';color:#454d5c}
 .fvu{position:absolute;right:3px;top:14px;bottom:14px;width:3.5px;background:#0d0f12;border-radius:2px;overflow:hidden;display:flex;flex-direction:column-reverse}
 .fvu i{display:block;width:100%;height:0%;background:linear-gradient(to top,#25c26e 70%,#ffc107 90%,#ff3b3b 100%);transition:height .06s}
+
+/* --- TAMBAHKAN KODE BARU INI --- */
+.fgr{position:absolute;right:8px;top:14px;bottom:14px;width:3.5px;background:#0d0f12;border-radius:2px;overflow:hidden;display:flex;flex-direction:column}
+.fgr i{display:block;width:100%;height:0%;background:linear-gradient(to bottom,#ff9800 50%,#ff3b3b 100%);transition:height .06s}
+.gr-lbl{position:absolute;top:2px;right:2px;font:800 7.5px ui-monospace,monospace;color:#ff9800;letter-spacing:-.3px;opacity:0;transition:opacity .1s}
+.gr-lbl.on{opacity:1}
+/* ------------------------------ */
 input[type=range].vfader{-webkit-appearance:none;appearance:none;position:absolute;width:240px;height:32px;background:transparent;transform:rotate(-90deg);cursor:pointer;margin:0;touch-action:none}
 input[type=range].vfader::-webkit-slider-runnable-track{height:5px;background:#0c0e11;border:1px solid #2e3440;border-radius:3px}
 input[type=range].vfader::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:28px;margin-top:-12.5px;border-radius:3px;border:1px solid #111;background:linear-gradient(90deg,#cfd6e0 38%,#ff8c1a 38% 62%,#cfd6e0 62%);box-shadow:0 2px 5px #000a}
@@ -366,13 +373,35 @@ function plot(cv,fn,lo,hi,pts,col){
 function mix(m){
   const fb=E('div','fbank');
   const names=['IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4'];
+  // Pemetaan indeks array GR dari ESP32: IN A=4, IN B=5, OUT 1..4 = 0..3
+  const grMap=[4,5,0,1,2,3];
+
   names.forEach((nm,idx)=>{
     const k=K(idx);
     const col=E('div','fcol');
     const tw=E('div','ftrack-wrap');
-    tw.innerHTML='<div class="fscale"><span>+12</span><span>+6</span><span>0</span><span>-6</span><span>-12</span></div><div class="fvu"><i></i></div>';
+    tw.innerHTML='<span class="gr-lbl">GR</span><div class="fscale"><span>+12</span><span>+6</span><span>0</span><span>-6</span><span>-12</span></div><div class="fgr"><i></i></div><div class="fvu"><i></i></div>';
+    
     const vuBar=tw.querySelector('.fvu i');
-    VU.push(()=>{const v=vCur[idx];const pct=v<=-50?0:Math.min(100,Math.max(0,(v+50)*2));vuBar.style.height=pct+'%';});
+    const grBar=tw.querySelector('.fgr i');
+    const grLbl=tw.querySelector('.gr-lbl');
+
+    VU.push(()=>{
+      const v=vCur[idx];
+      const pct=v<=-50?0:Math.min(100,Math.max(0,(v+50)*2));
+      vuBar.style.height=pct+'%';
+
+      // Ambil nilai Gain Reduction Limiter/Comp (D.l) dan Gate (D.t)
+      const gIdx=grMap[idx];
+      const limGr=(D.l&&D.l[gIdx])?+D.l[gIdx]:0;
+      const gateGr=(D.t&&D.t[gIdx])?+D.t[gIdx]:0;
+      const maxGr=Math.max(limGr,gateGr);
+      // Skala visual 0 dB s/d 24 dB GR -> 0% s/d 100% tinggi bar
+      const grPct=maxGr<=0.1?0:Math.min(100,(maxGr/24)*100);
+      grBar.style.height=grPct+'%';
+      grLbl.classList.toggle('on',maxGr>0.2);
+    });
+
     const sl=E('input','vfader');sl.type='range';sl.min=-12;sl.max=12;sl.step=0.5;
     sl.oninput=()=>put(k+'gain',+sl.value);
     U.push(()=>{sl.value=+(P[k+'gain']??0)});
@@ -447,6 +476,7 @@ function mix(m){
       </g>
     </g>
   </svg>`;
+
   const drawRt=()=>{
     const ys=[18,50,82,114];let d='';
     for(let o=0;o<4;o++){
@@ -468,6 +498,7 @@ function mix(m){
   GR.push(()=>plotMultiXo(cv));
   m.append(xoCard);
 }
+
 function chan(m){
   const stabs=E('div','subtabs');
   ['INPUT','OUTPUT','CROSSOVER','PEQ','DLY / DYN'].forEach((n,i)=>{
@@ -686,9 +717,9 @@ function sys(m){
   }
   m.append(c);
 
-  c=E('div','card','<div class="ctitle">LOGO BOOTING LCD HD (320x240)</div>');
-  const lb=E('div','lbox'),pv=E('canvas');pv.id='lprev';pv.width=320;pv.height=240;
-  const pctx=pv.getContext('2d');pctx.fillStyle='#000';pctx.fillRect(0,0,320,240);pctx.fillStyle='#ff9800';pctx.font='bold 22px sans-serif';pctx.fillText('PREVIEW 320x240',58,126);
+  c=E('div','card','<div class="ctitle">LOGO BOOTING LCD (320x240)</div>');
+  const lb=E('div','lbox'),pv=E('canvas');pv.id='lprev';pv.width=160;pv.height=128;
+  const pctx=pv.getContext('2d');pctx.fillStyle='#000';pctx.fillRect(0,0,160,128);pctx.fillStyle='#ff9800';pctx.font='bold 12px sans-serif';pctx.fillText('PREVIEW LOGO',34,68);
   const col=E('div');col.style.cssText='flex:1;display:flex;flex-direction:column;gap:6px';
   const bPick=E('button','gbtn','1. Pilih Gambar'),fi=E('input');fi.type='file';fi.accept='image/*';fi.style.display='none';
   const bUp=E('button','gbtn on','2. Kirim ke LCD'),bRs=E('button','gbtn red','Reset Logo');
@@ -698,14 +729,13 @@ function sys(m){
     const f=e.target.files[0];if(!f)return;
     const img=new Image();
     img.onload=()=>{
-      pctx.fillStyle='#000';pctx.fillRect(0,0,320,240);
-      // Fit-Center agar gambar tetap proporsional (tidak gepeng) & tajam 320x240
-      const sc=Math.min(320/img.width,240/img.height);
+      pctx.fillStyle='#000';pctx.fillRect(0,0,160,128);
+      const sc=Math.min(160/img.width,128/img.height);
       const nw=img.width*sc,nh=img.height*sc;
-      pctx.drawImage(img,(320-nw)/2,(240-nh)/2,nw,nh);
-      const d=pctx.getImageData(0,0,320,240).data;rgbBuf=new Uint8Array(320*240*2);
+      pctx.drawImage(img,(160-nw)/2,(128-nh)/2,nw,nh);
+      const d=pctx.getImageData(0,0,160,128).data;rgbBuf=new Uint8Array(160*128*2);
       for(let i=0,j=0;i<d.length;i+=4,j+=2){const c565=((d[i]&0xF8)<<8)|((d[i+1]&0xFC)<<3)|(d[i+2]>>3);rgbBuf[j]=c565&0xFF;rgbBuf[j+1]=(c565>>8)&0xFF;}
-      msg('SIAP KIRIM HD');
+      msg('SIAP KIRIM');
     };
     img.src=URL.createObjectURL(f);
   };
@@ -719,7 +749,6 @@ function sys(m){
     bPick.disabled=true;
     bRs.disabled=true;
 
-    // 512 byte RGB = 1024 karakter Hex (kapasitas maksimal penuh uint8_t buf[512] di .ino)
     const total=rgbBuf.length,chunk=512;
     try{
       for(let off=0,idx=0;off<total;off+=chunk,idx++){
@@ -733,17 +762,16 @@ function sys(m){
 
         if(!isLast){
           const ackP=new Promise(res=>{
-            const t=setTimeout(()=>{logoAck=null;res();},1500);
+            const t=setTimeout(()=>{logoAck=null;res();},400);
             logoAck=()=>{clearTimeout(t);res();};
           });
           await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
           await ackP;
         }else{
           await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
-          await new Promise(res=>setTimeout(res,250));
         }
       }
-      msg('LOGO HD SUKSES');
+      msg('LOGO SUKSES');
     }catch(e){
       console.error(e);
       msg('GAGAL KIRIM');
@@ -758,7 +786,6 @@ function sys(m){
 
   bRs.onclick=()=>{if(confirm('Kembalikan logo ke default?'))bleWrite('LOGO:reset\n')};
   col.append(fi,bPick,bUp,bRs);lb.append(pv,col);c.append(lb);m.append(c);
-}
 
 const V=[mix,chan,sig,sys];
 function go(t){
