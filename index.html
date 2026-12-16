@@ -711,8 +711,9 @@ function sys(m){
     bPick.disabled=true;
     bRs.disabled=true;
 
-    // 110 byte RGB = 220 char hex + header (< 230 byte), pas 1 paket MTU 256 ESP32!
-    const total=rgbBuf.length,chunk=110;
+    // 500 byte RGB = 1000 karakter Hex (pas dengan kapasitas uint8_t buf[512] di ESP32!)
+    // Jumlah tulis ke LittleFS turun drastis jadi hanya 308 kali
+    const total=rgbBuf.length,chunk=500;
     try{
       for(let off=0,idx=0;off<total;off+=chunk,idx++){
         const slice=rgbBuf.subarray(off,off+chunk);
@@ -724,15 +725,15 @@ function sys(m){
         bUp.textContent='Kirim '+Math.round(((off+slice.length)/total)*100)+'%';
 
         if(!isLast){
-          // Tunggu balasan LNEXT dari ESP32 (timeout aman 2 detik untuk LittleFS)
           const ackP=new Promise(res=>{
-            const t=setTimeout(()=>{logoAck=null;res();},2000);
+            const t=setTimeout(()=>{logoAck=null;res();},1500);
             logoAck=()=>{clearTimeout(t);res();};
           });
           await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
           await ackP;
+          // Beri jeda 15ms agar CPU DSP/Audio ESP32 sempat bernapas sebelum tulis Flash berikutnya
+          await new Promise(res=>setTimeout(res,15));
         }else{
-          // Paket terakhir ('end') membalas MSG bukan LNEXT
           await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
           await new Promise(res=>setTimeout(res,300));
         }
