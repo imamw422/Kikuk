@@ -713,7 +713,16 @@ function sys(m){
   tog(gSs,'AKTIFKAN SCREENSAVER','ss.on');c.append(gSs);
   sld(c,'WAKTU','ss.sec',10,300,10,v=>v+' dtk');
   m.append(c);
-
+  
+  c=E('div','card','<div class="ctitle">TEMA WARNA LCD</div>');
+  const gTh=E('div','btn-grid4');
+  new Array('PRO BLUE','AMBER','EMERALD','CRIMSON').forEach((nm,idx)=>{
+    const b=E('button','gbtn',nm);
+    b.onclick=()=>{ST.theme=idx;bleWrite('SYS:theme='+idx+'\n');upd();};
+    U.push(()=>b.classList.toggle('on',Number(ST.theme||0)===idx));
+    gTh.append(b);
+  });
+  c.append(gTh);m.append(c);
 
   c=E('div','card','<div class="ctitle">LOGO BOOTING LCD (320x240)</div>');
   const lb=E('div','lbox'),pv=E('canvas');pv.id='lprev';pv.width=320;pv.height=240;
