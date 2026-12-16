@@ -43,7 +43,6 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:6px;backg
 nav button{flex:1;height:50px;border-radius:6px;border:1px solid #2b303a;background:linear-gradient(#262a32,#191b20);color:var(--m);font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 nav button svg{width:18px;height:18px;fill:currentColor}
 nav button.on{color:var(--acc);border-color:#593a1e;background:linear-gradient(#2e2722,#1c1917);box-shadow:inset 0 2px 0 var(--acc)}
-
 main{padding:8px;max-width:100%}
 .card{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:10px;margin-bottom:9px}
 .ctitle{font-size:11.5px;font-weight:800;color:#d6dde8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
@@ -55,13 +54,10 @@ main{padding:8px;max-width:100%}
 .fscale span::after{content:' -';color:#454d5c}
 .fvu{position:absolute;right:3px;top:14px;bottom:14px;width:3.5px;background:#0d0f12;border-radius:2px;overflow:hidden;display:flex;flex-direction:column-reverse}
 .fvu i{display:block;width:100%;height:0%;background:linear-gradient(to top,#25c26e 70%,#ffc107 90%,#ff3b3b 100%);transition:height .06s}
-
-/* --- TAMBAHKAN KODE BARU INI --- */
 .fgr{position:absolute;right:8px;top:14px;bottom:14px;width:3.5px;background:#0d0f12;border-radius:2px;overflow:hidden;display:flex;flex-direction:column}
 .fgr i{display:block;width:100%;height:0%;background:linear-gradient(to bottom,#ff9800 50%,#ff3b3b 100%);transition:height .06s}
 .gr-lbl{position:absolute;top:2px;right:2px;font:800 7.5px ui-monospace,monospace;color:#ff9800;letter-spacing:-.3px;opacity:0;transition:opacity .1s}
 .gr-lbl.on{opacity:1}
-/* ------------------------------ */
 input[type=range].vfader{-webkit-appearance:none;appearance:none;position:absolute;width:240px;height:32px;background:transparent;transform:rotate(-90deg);cursor:pointer;margin:0;touch-action:none}
 input[type=range].vfader::-webkit-slider-runnable-track{height:5px;background:#0c0e11;border:1px solid #2e3440;border-radius:3px}
 input[type=range].vfader::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:28px;margin-top:-12.5px;border-radius:3px;border:1px solid #111;background:linear-gradient(90deg,#cfd6e0 38%,#ff8c1a 38% 62%,#cfd6e0 62%);box-shadow:0 2px 5px #000a}
@@ -157,6 +153,8 @@ canvas{width:100%;height:155px;display:block;border-radius:6px;background:#11131
     <span>SISTEM</span>
   </button>
 </nav>
+
+
 <script>
 const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
 const FR=new Array(16,20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,18000,20000);
@@ -201,6 +199,7 @@ async function bleWriteLogo(str){
     }
   }
 }
+
 function handleBleLine(l){
   if(l.startsWith('M:')){
     if(isUploadingLogo)return;
@@ -255,6 +254,7 @@ const upd=()=>U.forEach(f=>f()),gr=()=>GR.forEach(f=>f()),K=c=>c<2?'i'+c+'.':'o'
 const pfx=p=>+(P[p+'fx']??FR[+(P[p+'fi']??18)]);
 const fq=f=>f>=1000?(f/1000).toFixed(2)+' kHz':f.toFixed(f<100?1:0)+' Hz';
 const msg=t=>{const b=$('#bleBadge');b.textContent=t;setTimeout(()=>{b.textContent=rxChar?'ONLINE':'OFFLINE'},2200)};
+
 async function pump(){if(sending||!rxChar)return;sending=1;while(Object.keys(pend).length>0){const batch=pend;pend={};const body=Object.entries(batch).map(kv=>kv[0]+'='+kv[1]).join('&')+'\n';try{await bleWrite(body);}catch(e){}}sending=0;}
 function put(k,v){P[k]=v;pend[k]=v;pump();gr();}
 
@@ -365,6 +365,7 @@ function plotDyn(cv,k,isLim,out,chIdx){
   }
   x.fillStyle='#ffb057';x.font='bold 20px sans-serif';x.fillText('THR '+thr+'dB',X(thr)+6,26);
 }
+
 function mix(m){
   const fb=E('div','fbank');
   const names=new Array('IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4');
@@ -490,7 +491,6 @@ function mix(m){
   GR.push(()=>plotMultiXo(cv));
   m.append(xoCard);
 }
-
 function chan(m){
   const stabs=E('div','subtabs');
   new Array('INPUT','OUTPUT','CROSSOVER','PEQ','DLY / DYN').forEach((n,i)=>{
@@ -596,6 +596,7 @@ function chan(m){
     });
     return;
   }
+
   const chSel=E('div','btn-grid4');chSel.style.gridTemplateColumns=subTab===3?'repeat(6,1fr)':'repeat(4,1fr)';
   chSel.style.marginBottom='8px';
   const list=subTab===3?new Array('IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4'):new Array('OUT 1','OUT 2','OUT 3','OUT 4');
@@ -669,7 +670,6 @@ function chan(m){
     });
   }
 }
-
 function sig(m){
   let c=E('div','card','<div class="ctitle">TEST SIGNAL GENERATOR</div>');
   const g=E('div','btn-grid4');g.style.gridTemplateColumns='repeat(3,1fr)';
@@ -694,6 +694,7 @@ function sig(m){
     x.fillText('25Hz',6,H-3);x.fillText('1kHz',W/2-18,H-3);x.fillText('18kHz',W-58,H-3);
   });
 }
+
 function sys(m){
   let c=E('div','card','<div class="ctitle">PRESET MEMORY</div>');
   for(let i=0;i<5;i++){
