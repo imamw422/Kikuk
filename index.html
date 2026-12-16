@@ -182,10 +182,18 @@ async function bleWrite(str){
 async function bleWriteLogo(str){
   if(!rxChar)return;
   const data=enc.encode(str);
-  for(let i=0;i<data.length;i+=200){
-    const c=data.subarray(i,i+200);
-    if(rxChar.writeValueWithResponse)await rxChar.writeValueWithResponse(c);
-    else await rxChar.writeValue(c);
+  const step=240; // Sesuai MTU 256 ESP32 (maks payload ~253 byte)
+  for(let i=0;i<data.length;i+=step){
+    const c=data.subarray(i,i+step);
+    const isLastChunk=(i+step>=data.length);
+    if(!isLastChunk && rxChar.writeValueWithoutResponse){
+      // Potongan awal meluncur cepat tanpa nunggu ACK hardware
+      await rxChar.writeValueWithoutResponse(c);
+    }else{
+      // Potongan terakhir (penutup \n) pakai WithResponse agar sinkron
+      if(rxChar.writeValueWithResponse)await rxChar.writeValueWithResponse(c);
+      else await rxChar.writeValue(c);
+    }
   }
 }
 
@@ -711,9 +719,8 @@ function sys(m){
     bPick.disabled=true;
     bRs.disabled=true;
 
-    // 500 byte RGB = 1000 karakter Hex (pas dengan kapasitas uint8_t buf[512] di ESP32!)
-    // Jumlah tulis ke LittleFS turun drastis jadi hanya 308 kali
-    const total=rgbBuf.length,chunk=500;
+    // 512 byte RGB = 1024 karakter Hex (kapasitas maksimal penuh uint8_t buf[512] di .ino)
+    const total=rgbBuf.length,chunk=512;
     try{
       for(let off=0,idx=0;off<total;off+=chunk,idx++){
         const slice=rgbBuf.subarray(off,off+chunk);
@@ -731,11 +738,9 @@ function sys(m){
           });
           await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
           await ackP;
-          // Beri jeda 15ms agar CPU DSP/Audio ESP32 sempat bernapas sebelum tulis Flash berikutnya
-          await new Promise(res=>setTimeout(res,15));
         }else{
           await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
-          await new Promise(res=>setTimeout(res,300));
+          await new Promise(res=>setTimeout(res,250));
         }
       }
       msg('LOGO HD SUKSES');
