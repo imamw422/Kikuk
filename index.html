@@ -165,7 +165,7 @@ let vCur=[-90,-90,-90,-90,-90,-90];
 const NUS_SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
 const NUS_RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
 const NUS_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
-let bleDev=null,rxChar=null,txChar=null,rxLine='',logoAck=null;
+let bleDev=null,rxChar=null,txChar=null,rxLine='',logoAck=null,isUploadingLogo=false;
 const enc=new TextEncoder(),dec=new TextDecoder();
 
 async function bleWrite(str){
@@ -178,9 +178,20 @@ async function bleWrite(str){
   }
 }
 
+// Fungsi kirim sinkron (menunggu konfirmasi BLE & beri jeda napas untuk ESP32)
+async function bleWriteLogo(str){
+  if(!rxChar)return;
+  const data=enc.encode(str);
+  for(let i=0;i<data.length;i+=200){
+    const c=data.subarray(i,i+200);
+    if(rxChar.writeValueWithResponse)await rxChar.writeValueWithResponse(c);
+    else await rxChar.writeValue(c);
+  }
+}
 
 function handleBleLine(l){
   if(l.startsWith('M:')){
+    if(isUploadingLogo)return; // Tahan update meter selama upload logo
     try{
       const r=JSON.parse(l.slice(2));
       M=r.m||M; D=r;
@@ -193,7 +204,7 @@ function handleBleLine(l){
   else if(l.startsWith('SYS:')){try{Object.assign(ST,JSON.parse(l.slice(4)));$('#nm').textContent=ST.name||'IMP AUDIO';upd();}catch(e){}}
   else if(l==='SYNC_DONE'){upd();gr();msg('SYNC');}
   else if(l.startsWith('MSG:'))msg(l.slice(4));
-  else if(l==='LNEXT'&&logoAck){logoAck();logoAck=null;}
+  else if(l==='LNEXT'&&logoAck){const fn=logoAck;logoAck=null;fn();}
 }
 
 async function startBleScan(){
@@ -693,19 +704,52 @@ function sys(m){
   bUp.onclick=async()=>{
     if(!rxChar){alert('Hubungkan Bluetooth terlebih dahulu!');return}
     if(!rgbBuf){alert('Pilih gambar terlebih dahulu!');return}
-    const total=rgbBuf.length,chunk=240;
+    if(isUploadingLogo)return;
+
+    isUploadingLogo=true;
+    bUp.disabled=true;
+    bPick.disabled=true;
+    bRs.disabled=true;
+
+    // 110 byte RGB = 220 char hex + header (< 230 byte), pas 1 paket MTU 256 ESP32!
+    const total=rgbBuf.length,chunk=110;
     try{
       for(let off=0,idx=0;off<total;off+=chunk,idx++){
-        const slice=rgbBuf.subarray(off,off+chunk);let hex='';for(let b of slice)hex+=b.toString(16).padStart(2,'0');
-        const isLast=(off+chunk>=total),m=idx==0?'0':(isLast?'end':'1');
+        const slice=rgbBuf.subarray(off,off+chunk);
+        let hex='';
+        for(let b of slice)hex+=b.toString(16).padStart(2,'0');
+        
+        const isLast=(off+chunk>=total);
+        const m=idx==0?'0':(isLast?'end':'1');
         bUp.textContent='Kirim '+Math.round(((off+slice.length)/total)*100)+'%';
-        const ackP=new Promise(res=>{logoAck=res;setTimeout(res,120)});
-        await bleWrite('LOGO:'+m+':'+hex+'\n');await ackP;
+
+        if(!isLast){
+          // Tunggu balasan LNEXT dari ESP32 (timeout aman 2 detik untuk LittleFS)
+          const ackP=new Promise(res=>{
+            const t=setTimeout(()=>{logoAck=null;res();},2000);
+            logoAck=()=>{clearTimeout(t);res();};
+          });
+          await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
+          await ackP;
+        }else{
+          // Paket terakhir ('end') membalas MSG bukan LNEXT
+          await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
+          await new Promise(res=>setTimeout(res,300));
+        }
       }
       msg('LOGO HD SUKSES');
-    }catch(e){msg('GAGAL KIRIM')}
-    bUp.textContent='2. Kirim ke LCD';
+    }catch(e){
+      console.error(e);
+      msg('GAGAL KIRIM');
+    }finally{
+      isUploadingLogo=false;
+      bUp.disabled=false;
+      bPick.disabled=false;
+      bRs.disabled=false;
+      bUp.textContent='2. Kirim ke LCD';
+    }
   };
+
   bRs.onclick=()=>{if(confirm('Kembalikan logo ke default?'))bleWrite('LOGO:reset\n')};
   col.append(fi,bPick,bUp,bRs);lb.append(pv,col);c.append(lb);m.append(c);
 }
