@@ -374,8 +374,7 @@ function mix(m){
   const fb=E('div','fbank');
   const names=['IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4'];
   // Pemetaan indeks array GR dari ESP32: IN A=4, IN B=5, OUT 1..4 = 0..3
-  const grMap=[4,5,0,1,2,3];
-
+  const grMap = new Array(4, 5, 0, 1, 2, 3);
 
   names.forEach((nm,idx)=>{
     const k=K(idx);
@@ -419,7 +418,7 @@ function mix(m){
     fb.append(col);
   });
   m.append(fb);
-
+  
   const rtCard=E('div','card');
   rtCard.innerHTML=`
   <svg class="rt-svg" viewBox="0 0 360 140">
