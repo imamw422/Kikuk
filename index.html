@@ -63,9 +63,9 @@ main{padding:8px;max-width:100%}
 input[type=range].vfader{-webkit-appearance:none;appearance:none;position:absolute;width:240px;height:32px;background:transparent;transform:rotate(-90deg);cursor:pointer;margin:0;touch-action:none}
 input[type=range].vfader::-webkit-slider-runnable-track{height:5px;background:#0c0e11;border:1px solid #2e3440;border-radius:3px}
 input[type=range].vfader::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:28px;margin-top:-12.5px;border-radius:3px;border:1px solid #111;background:linear-gradient(90deg,#cfd6e0 38%,#ff8c1a 38% 62%,#cfd6e0 62%);box-shadow:0 2px 5px #000a}
-.btn-on{width:100%;padding:8px 2px;border-radius:4px;border:1px solid #353b46;background:linear-gradient(#2d323c,#1e2128);color:#fff;font-size:10px;font-weight:800;cursor:pointer;transition:all 0.12s ease;user-select:none;-webkit-user-select:none}
-.btn-on:active{transform:scale(0.95);box-shadow:inset 0 2px 4px rgba(0,0,0,0.5)}
+.btn-on{width:100%;padding:7px 1px;border-radius:4px;border:1px solid #353b46;background:linear-gradient(#2d323c,#1e2128);color:#fff;font-size:10px;font-weight:800;cursor:pointer;transition:all 0.12s ease;user-select:none}
 .btn-on:hover{background:linear-gradient(#333a47,#242b34);box-shadow:0 1px 3px rgba(255,255,255,0.1)}
+.btn-on:active{transform:scale(0.95);box-shadow:inset 0 2px 4px rgba(0,0,0,0.5)}
 .btn-on.mute{background:linear-gradient(#8e2424,#5c1515);border-color:#b71c1c;color:#ffcdd2}
 .btn-on.mute:hover{background:linear-gradient(#a02d2d,#6e1818)}
 .ch-tag{width:100%;padding:6px 1px;border-radius:4px;background:#1d2026;border:1px solid #2b303a;text-align:center;font-size:9.5px;font-weight:800;color:#cfd6e2;cursor:pointer;white-space:nowrap;transition:all 0.12s ease}
@@ -161,12 +161,8 @@ canvas{width:100%;height:155px;display:block;border-radius:6px;background:#11131
     <span>SINYAL</span>
   </button>
   <button data-t="3">
-    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-    <span>PRESET</span>
-  </button>
-  <button data-t="4">
-    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm0-13c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5z"/></svg>
-    <span>STATUS</span>
+    <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.5.5 0 0 0-.48-.41h-3.84a.5.5 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+    <span>SISTEM</span>
   </button>
 </nav>
 
@@ -314,6 +310,73 @@ function xoFn(k){const s=xoQ(k,'hp').concat(xoQ(k,'lp'));return f=>s.reduce((m,q
 function peqFn(k){const s=new Array();for(let b=0;b<9;b++){const p=k+'p'+b+'.';if(+P[p+'en']&&Math.abs(+(P[p+'g']||0))>=.05)s.push(bq(2,pfx(p),+(P[p+'q']||1.4),+(P[p+'g']||0)))}return f=>s.reduce((m,q)=>m*mag(q,f),1)}
 function peqPts(k){const a=new Array();for(let b=0;b<9;b++){const p=k+'p'+b+'.';if(+P[p+'en'])a.push({f:pfx(p),g:+(P[p+'g']||0),c:BC[b],s:b==bd})}return a}
 
+function plotMultiXo(cv){
+  const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
+  x.fillStyle='#111317';x.fillRect(0,0,W,H);
+  const X=f=>Math.log(f/20)/Math.log(1000)*(W-24)+18,Y=d=>(6-Math.min(6,Math.max(-36,d)))/42*(H-24)+8;
+  x.strokeStyle='#232832';x.lineWidth=1;
+  new Array(20,100,1000,10000).forEach(f=>{x.beginPath();x.moveTo(X(f),6);x.lineTo(X(f),H-16);x.stroke()});
+  new Array(0,-12,-24,-36).forEach(d=>{x.beginPath();x.moveTo(18,Y(d));x.lineTo(W-6,Y(d));x.stroke()});
+  x.fillStyle='#6c7584';x.font='18px ui-monospace,monospace';
+  new Array(0,-12,-24,-36).forEach(d=>x.fillText(d,2,Y(d)+5));
+  new Array(new Array('20',20),new Array('100',100),new Array('1k',1000),new Array('10k',10000)).forEach(p=>x.fillText(p[0],X(p[1])-8,H-2));
+  for(let o=0;o<4;o++){
+    const fn=xoFn('o'+(o+1)+'.');
+    x.strokeStyle=OUT_COLS[o];x.lineWidth=3.5;x.beginPath();
+    for(let i=18;i<W-6;i+=3){
+      const f=20*Math.pow(1000,(i-18)/(W-24)),y=Y(20*Math.log10(fn(f)));
+      i==18?x.moveTo(i,y):x.lineTo(i,y);
+    }
+    x.stroke();
+  }
+  if(!rxChar){x.fillStyle='#ffb057';x.font='bold 22px sans-serif';x.fillText('Belum terhubung',24,30);}
+}
+
+function plot(cv,fn,lo,hi,pts,col){
+  const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
+  x.fillStyle='#111317';x.fillRect(0,0,W,H);
+  const X=f=>Math.log(f/20)/Math.log(1000)*(W-1),Y=d=>(hi-Math.min(hi,Math.max(lo,d)))/(hi-lo)*(H-8)+4;
+  x.strokeStyle='#232832';x.lineWidth=1;
+  new Array(50,100,200,500,1e3,2e3,5e3,1e4).forEach(f=>{x.beginPath();x.moveTo(X(f),0);x.lineTo(X(f),H);x.stroke()});
+  x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke();
+  x.strokeStyle=col;x.lineWidth=3.5;x.beginPath();
+  for(let i=0;i<W;i+=3){const f=20*Math.pow(1000,i/(W-1)),y=Y(20*Math.log10(fn(f)));i?x.lineTo(i,y):x.moveTo(i,y)}
+  x.stroke();
+  pts.forEach(p=>{x.fillStyle=p.c;x.beginPath();x.arc(X(p.f),Y(p.g),p.s?11:7,0,7);x.fill()});
+}
+
+function plotDyn(cv,k,isLim,out,chIdx){
+  const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
+  x.fillStyle='#111317';x.fillRect(0,0,W,H);
+  const X=d=>((d+90)/90)*(W-24)+16,Y=d=>H-16-((d+90)/90)*(H-24);
+  x.strokeStyle='#232832';x.lineWidth=1;
+  new Array(-80,-60,-40,-20,0).forEach(d=>{x.beginPath();x.moveTo(X(d),8);x.lineTo(X(d),H-16);x.stroke();x.beginPath();x.moveTo(16,Y(d));x.lineTo(W-8,Y(d));x.stroke()});
+  x.strokeStyle='#3d4654';x.setLineDash(new Array(6,6));x.beginPath();x.moveTo(X(-90),Y(-90));x.lineTo(X(0),Y(0));x.stroke();x.setLineDash(new Array());
+  const on=+P[k+(isLim?'lim.on':'gate.on')],thr=+(P[k+(isLim?'lim.thr':'gate.thr')]||(isLim?-10:-70)),rat=Math.max(1,+(P[k+'lim.rat']||4)),knee=(isLim&&!out)?Math.max(0,+(P[k+'lim.knee']||0)):0,mk=(isLim&&!out)?+(P[k+'lim.mk']||0):0;
+  x.strokeStyle=on?(isLim?'#25c26e':'#ff9800'):'#5c6b7e';x.lineWidth=4;x.beginPath();
+  for(let d=-90;d<=0;d+=1){
+    let o=d;
+    if(on){
+      if(isLim){const ov=d-thr;let gr=0;if(knee>.1&&ov>-knee*.5&&ov<knee*.5){const z=ov+knee*.5;gr=((1/rat)-1)*(z*z)/(2*knee)}else if(ov>=knee*.5){gr=((1/rat)-1)*ov}o=d+gr+mk}
+      else if(d<thr){o=thr+(d-thr)*4}
+    }
+    o=Math.min(0,Math.max(-90,o));d==-90?x.moveTo(X(d),Y(o)):x.lineTo(X(d),Y(o));
+  }
+  x.stroke();
+  x.strokeStyle='#e5393588';x.lineWidth=2;x.beginPath();x.moveTo(X(thr),8);x.lineTo(X(thr),H-16);x.stroke();
+  const lv=Math.min(0,Math.max(-90,M[chIdx]||-90));
+  if(lv>-89){
+    let lo=lv;
+    if(on){
+      if(isLim){const ov=lv-thr;let gr=0;if(knee>.1&&ov>-knee*.5&&ov<knee*.5){const z=ov+knee*.5;gr=((1/rat)-1)*(z*z)/(2*knee)}else if(ov>=knee*.5){gr=((1/rat)-1)*ov}lo=lv+gr+mk}
+      else if(lv<thr){lo=thr+(lv-thr)*4}
+    }
+    lo=Math.min(0,Math.max(-90,lo));
+    x.fillStyle='#fff';x.beginPath();x.arc(X(lv),Y(lo),8,0,7);x.fill();
+  }
+  x.fillStyle='#ffb057';x.font='bold 20px sans-serif';x.fillText('THR '+thr+'dB',X(thr)+6,26);
+}
+
 function mix(m){
   const fb=E('div','fbank');
   const names=new Array('IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4');
@@ -450,6 +513,15 @@ function mix(m){
     };
   });
 
+  const xoCard=E('div','card','<div class="ctitle">Magnitude Xover</div>');
+  const cv=E('canvas');cv.style.height='130px';
+  xoCard.append(cv);
+  const leg=E('div','leg');
+  new Array('Out-1','Out-2','Out-3','Out-4').forEach((n,i)=>{leg.innerHTML+=`<span><i style="background:${OUT_COLS[i]}"></i>${n}</span>`;});
+  xoCard.append(leg);
+  GR.push(()=>plotMultiXo(cv));
+  m.append(xoCard);
+
   const drawRt=()=>{
     const ys=new Array(18,50,82,114);let d='';
     for(let o=0;o<4;o++){
@@ -464,26 +536,343 @@ function mix(m){
 }
 
 function chan(m){
-  m.innerHTML='<div class="card"><div class="ctitle">Tab untuk memilih kanal dan pengaturan</div></div>';
+  const stabs=E('div','subtabs');
+  new Array('INPUT','OUTPUT','CROSSOVER','PEQ','DLY / DYN').forEach((n,i)=>{
+    const b=E('button',i===subTab?'on':'',n);
+    b.onclick=()=>{
+      subTab=i;
+      if(i===0&&ch>1)ch=0;
+      if(i>0&&ch<2)ch=2;
+      go(1);
+    };
+    stabs.append(b);
+  });
+  m.append(stabs);
+
+  if(subTab===0){
+    new Array(0,1).forEach(idx=>{
+      const k='i'+idx+'.',j=4+idx;
+      const c=E('div','card');
+      const hdr=E('div','ch-hdr');
+      const val=E('span','ch-val','0.0 dB');
+      hdr.append(E('div','ch-name','IN '+(idx===0?'A':'B')),val);
+      const vu=E('div','hvu','<i></i>');const vuI=vu.firstChild;
+      VU.push(()=>{const v=vCur[idx];vuI.style.width=(v<=-50?0:Math.min(100,(v+50)*2))+'%';});
+
+      const srow=E('div','hslider-row');
+      const bMin=E('button','step-btn','<'),bMax=E('button','step-btn','>');
+      const sl=E('input','hfader');sl.type='range';sl.min=-12;sl.max=12;sl.step=0.5;
+      const setG=v=>{v=Math.max(-12,Math.min(12,v));put(k+'gain',v);sl.value=v;val.textContent=v.toFixed(1)+' dB';};
+      sl.oninput=()=>setG(+sl.value);
+      bMin.onclick=()=>setG(+(P[k+'gain']??0)-0.5);
+      bMax.onclick=()=>setG(+(P[k+'gain']??0)+0.5);
+      U.push(()=>{const v=+(P[k+'gain']??0);sl.value=v;val.textContent=v.toFixed(1)+' dB';});
+      srow.append(bMin,sl,bMax);
+
+      const g3=E('div','btn-grid4');g3.style.gridTemplateColumns='repeat(3,1fr)';
+      tog(g3,'MUTE',k+'mute','red');
+      tog(g3,'Ø FASE',k+'inv');
+      const bPeq=E('button','gbtn','ATUR PEQ');bPeq.onclick=()=>{ch=idx;subTab=3;go(1);};
+      g3.append(bPeq);
+      c.append(hdr,vu,srow,g3);
+
+      const subT=E('div','ctitle','SUB-HARMONIC SYNTH');subT.style.marginTop='12px';c.append(subT);
+      const gSub=E('div','btn-grid4');gSub.style.gridTemplateColumns='1fr';tog(gSub,'AKTIF (ON)',k+'sub.on');c.append(gSub);
+      sld(c,'LEVEL',k+'sub.lvl',0,100,1,v=>v.toFixed(0)+' %');
+      sld(c,'FREQ',k+'sub.f',50,120,5,v=>v.toFixed(0)+' Hz');
+
+      new Array(new Array('KOMPRESOR','lim.','l'),new Array('GATE','gate.','t')).forEach(item=>{
+        const n=item[0],q=item[1],a=item[2];
+        const g=q=='lim.',kk=k+q,sp=E('span','ch-val');
+        const dt=E('div','ctitle',n);dt.style.marginTop='12px';dt.append(sp);c.append(dt);
+        const dcv=E('canvas');dcv.style.height='120px';c.append(dcv);
+        const drawD=()=>plotDyn(dcv,k,g,false,idx);
+        GR.push(drawD);
+        PF.push(()=>{sp.textContent=D[a]?'GR '+(+D[a][j]||0).toFixed(1)+' dB':'';drawD();});
+        const gOn=E('div','btn-grid4');gOn.style.gridTemplateColumns='1fr';tog(gOn,'ON',kk+'on');c.append(gOn);
+        sld(c,'THRESH',kk+'thr',g?-60:-90,g?0:-20,g?.5:1,v=>v+' dB');
+        if(g){
+          sld(c,'RATIO',kk+'rat',1,20,.5,v=>v+':1');
+          sld(c,'KNEE',kk+'knee',0,12,1,v=>v+' dB');
+          sld(c,'MAKEUP',kk+'mk',0,18,.5,v=>v+' dB');
+        }
+        sld(c,'ATTACK',kk+'att',.1,100,.1,v=>v.toFixed(1)+' ms');
+        sld(c,'RELEASE',kk+'rel',10,2000,5,v=>v+' ms');
+      });
+
+      m.append(c);
+    });
+    return;
+  }
+
+  if(subTab===1){
+    new Array(2,3,4,5).forEach(idx=>{
+      const k='o'+(idx-1)+'.';
+      const c=E('div','card');
+      const hdr=E('div','ch-hdr');
+      const val=E('span','ch-val','0.0 dB');
+      hdr.append(E('div','ch-name','OUT '+(idx-1)),val);
+      const vu=E('div','hvu','<i></i>');const vuI=vu.firstChild;
+      VU.push(()=>{const v=vCur[idx];vuI.style.width=(v<=-50?0:Math.min(100,(v+50)*2))+'%';});
+
+      const srcRow=E('div','btn-grid4');srcRow.style.gridTemplateColumns='repeat(3,1fr)';
+      seg(srcRow,k+'src',new Array('IN A','IN B','A+B'));
+
+      const srow=E('div','hslider-row');
+      const bMin=E('button','step-btn','<'),bMax=E('button','step-btn','>');
+      const sl=E('input','hfader');sl.type='range';sl.min=-12;sl.max=12;sl.step=0.5;
+      const setG=v=>{v=Math.max(-12,Math.min(12,v));put(k+'gain',v);sl.value=v;val.textContent=v.toFixed(1)+' dB';};
+      sl.oninput=()=>setG(+sl.value);
+      bMin.onclick=()=>setG(+(P[k+'gain']??0)-0.5);
+      bMax.onclick=()=>setG(+(P[k+'gain']??0)+0.5);
+      U.push(()=>{const v=+(P[k+'gain']??0);sl.value=v;val.textContent=v.toFixed(1)+' dB';});
+      srow.append(bMin,sl,bMax);
+
+      const g4=E('div','btn-grid4');
+      tog(g4,'MUTE',k+'mute','red');
+      tog(g4,'Ø FASE',k+'inv');
+      const bXo=E('button','gbtn','X-OVER');bXo.onclick=()=>{ch=idx;subTab=2;go(1);};
+      const bPeq=E('button','gbtn','PEQ');bPeq.onclick=()=>{ch=idx;subTab=3;go(1);};
+      g4.append(bXo,bPeq);
+
+      c.append(hdr,vu,srcRow,srow,g4);
+      m.append(c);
+    });
+    return;
+  }
+
+  const chSel=E('div','btn-grid4');chSel.style.gridTemplateColumns=subTab===3?'repeat(6,1fr)':'repeat(4,1fr)';
+  chSel.style.marginBottom='8px';
+  const list=subTab===3?new Array('IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4'):new Array('OUT 1','OUT 2','OUT 3','OUT 4');
+  list.forEach((n,i)=>{
+    const target=subTab===3?i:i+2;
+    const b=E('button','gbtn'+(ch===target?' on':''),n);
+    b.onclick=()=>{ch=target;go(1);};
+    chSel.append(b);
+  });
+  m.append(chSel);
+  const k=K(ch);
+
+  if(subTab===2){
+    const c=E('div','card','<div class="ctitle">CROSSOVER — OUT '+(ch-1)+'</div>');
+    const cv=E('canvas');c.append(cv);
+    GR.push(()=>plot(cv,xoFn(k),-36,6,new Array(),OUT_COLS[ch-2]));
+    new Array(new Array('hp','HPF'),new Array('lp','LPF')).forEach(item=>{
+      const x=item[0],n=item[1],kk=k+x+'.';
+      c.append(E('div','ctitle',n+' FILTER'));
+      const g1=E('div','btn-grid4');tog(g1,'ON',kk+'on');seg(g1,kk+'type',new Array('Linkw-R','Butter','Bessel'));c.append(g1);
+      const g2=E('div','btn-grid4');g2.style.gridTemplateColumns='repeat(3,1fr)';seg(g2,kk+'slope',new Array('12 dB','24 dB','48 dB'));c.append(g2);
+      lsl(c,'FREQ',kk+'f');
+    });
+    m.append(c);
+  }
+
+  if(subTab===3){
+    const labelCh=ch<2?('IN '+(ch===0?'A':'B')):('OUT '+(ch-1));
+    const c=E('div','card','<div class="ctitle">PEQ 9 BAND — '+labelCh+'</div>');
+    const cv=E('canvas');c.append(cv);
+    GR.push(()=>plot(cv,peqFn(k),-15,15,peqPts(k),'#ff9800'));
+    const bg=E('div','btn-grid4');bg.style.gridTemplateColumns='repeat(9,1fr)';
+    for(let i=0;i<9;i++){
+      const b=E('button','gbtn'+(i===bd?' on':''),i+1);
+      b.style.borderBottom='3px solid '+BC[i];
+      b.onclick=()=>{bd=i;go(1);};
+      bg.append(b);
+    }
+    c.append(bg);
+    const kb=k+'p'+bd+'.';
+    const act=E('div','btn-grid4');act.style.gridTemplateColumns='1fr';tog(act,'BAND '+(bd+1)+' AKTIF',kb+'en');c.append(act);
+    lsl(c,'FREQ',kb+'fx',16,1);
+    sld(c,'GAIN',kb+'g',-15,15,.5,v=>v.toFixed(1)+' dB');
+    sld(c,'Q',kb+'q',.4,12,.1,v=>v.toFixed(1));
+    m.append(c);
+  }
+
+  if(subTab===4){
+    const o=ch-2;
+    const c=E('div','card','<div class="ctitle">DELAY ALIGNMENT — OUT '+(ch-1)+'</div>');
+    sld(c,'DELAY',k+'dly',0,300,.1,v=>v.toFixed(1)+' ms');
+    const cm=E('div','ch-val');cm.style.marginTop='6px';c.append(cm);
+    U.push(()=>{const d=+(P[k+'dly']??0);cm.textContent='Jarak Akustik: '+(d*34.3).toFixed(1)+' cm';});
+    m.append(c);
+
+    new Array(new Array('LIMITER','lim.','l'),new Array('GATE','gate.','t')).forEach(item=>{
+      const n=item[0],q=item[1],a=item[2];
+      const g=q=='lim.',kk=k+q,sp=E('span','ch-val');
+      const c2=E('div','card','<div class="ctitle">'+n+' — OUT '+(ch-1)+'</div>');
+      c2.firstChild.append(sp);
+      const dcv=E('canvas');dcv.style.height='120px';c2.append(dcv);
+      const drawD=()=>plotDyn(dcv,k,g,true,ch);
+      GR.push(drawD);
+      PF.push(()=>{sp.textContent=D[a]?'GR '+(+D[a][o]||0).toFixed(1)+' dB':'';drawD();});
+      const gOn=E('div','btn-grid4');gOn.style.gridTemplateColumns='1fr';tog(gOn,'ON',kk+'on');c2.append(gOn);
+      sld(c2,'THRESH',kk+'thr',g?-40:-90,g?0:-20,g?.5:1,v=>v+' dB');
+      if(g)sld(c2,'RATIO',kk+'rat',1,20,.5,v=>v+':1');
+      sld(c2,'ATTACK',kk+'att',.1,100,.1,v=>v.toFixed(1)+' ms');
+      sld(c2,'RELEASE',kk+'rel',10,2000,5,v=>v+' ms');
+      m.append(c2);
+    });
+  }
 }
 
 function sig(m){
-  m.innerHTML='<div class="card"><div class="ctitle">Test Signal & RTA Spectrum</div></div>';
+  let c=E('div','card','<div class="ctitle">TEST SIGNAL GENERATOR</div>');
+  const g=E('div','btn-grid4');g.style.gridTemplateColumns='repeat(3,1fr)';
+  seg(g,'gen',new Array('OFF','WHITE','PINK'));c.append(g);
+  sld(c,'LEVEL','genl',-60,0,1,v=>v+' dB');
+  m.append(c);
+
+  c=E('div','card','<div class="ctitle">RTA 16 BAND SPECTRUM</div>');
+  const cv=E('canvas');cv.style.height='190px';c.append(cv);m.append(c);
+  PF.push(()=>{
+    const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=380;
+    x.fillStyle='#111317';x.fillRect(0,0,W,H);
+    R.forEach((v,i)=>{
+      const q=Math.min(1,Math.max(0,(v+90)/90)),w=W/16;
+      for(let s=0,n=Math.floor(q*(H-30)/12);s<n;s++){
+        const f=(s+1)*12/(H-30);
+        x.fillStyle=f>.85?'#e53935':f>.6?'#ff9800':'#25c26e';
+        x.fillRect(i*w+3,H-18-(s+1)*12+2,w-6,9);
+      }
+    });
+    x.fillStyle='#8b93a1';x.font='20px ui-monospace,monospace';
+    x.fillText('25Hz',6,H-3);x.fillText('1kHz',W/2-18,H-3);x.fillText('18kHz',W-58,H-3);
+  });
 }
 
 function sys(m){
-  m.innerHTML='<div class="card"><div class="ctitle">Pengaturan Sistem & Preset</div></div>';
+  let c=E('div','card','<div class="ctitle">PRESET MEMORY</div>');
+  for(let i=0;i<5;i++){
+    const r=E('div','row'),st=E('output'),a=E('button','gbtn','Panggil'),b=E('button','gbtn on','Simpan');
+    st.style.cssText='flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    a.style.padding='7px 10px';b.style.padding='7px 10px';
+    r.append(E('label','','SLOT '+(i+1)),st,a,b);
+    a.onclick=()=>bleWrite('PRE:load:'+(i+1)+'\n');
+    b.onclick=()=>{if(confirm('Timpa preset slot '+(i+1)+'?'))bleWrite('PRE:save:'+(i+1)+'\n')};
+    c.append(r);
+    U.push(()=>{st.textContent=(ST.names&&ST.names[i])||(ST.slots[i]?'TERISI':'KOSONG');st.style.color=ST.slots[i]?'#25c26e':'#8b93a1';});
+  }
+  m.append(c);
+  c=E('div','card','<div class="ctitle">SCREENSAVER LCD</div>');
+  const gSs=E('div','btn-grid4');gSs.style.gridTemplateColumns='1fr';
+  tog(gSs,'AKTIFKAN SCREENSAVER','ss.on');c.append(gSs);
+  sld(c,'WAKTU','ss.sec',10,300,10,v=>v+' dtk');
+  m.append(c);
+
+  c=E('div','card','<div class="ctitle">TEMA WARNA LCD</div>');
+  const gTh=E('div','btn-grid4');
+  new Array('PRO BLUE','AMBER','EMERALD','CRIMSON').forEach((nm,idx)=>{
+    const b=E('button','gbtn',nm);
+    b.onclick=()=>{ST.theme=idx;bleWrite('SYS:theme='+idx+'\n');upd();};
+    U.push(()=>b.classList.toggle('on',Number(ST.theme||0)===idx));
+    gTh.append(b);
+  });
+  c.append(gTh);m.append(c);
+
+  c=E('div','card','<div class="ctitle">LOGO BOOTING LCD (320x240)</div>');
+  const lb=E('div','lbox'),pv=E('canvas');pv.id='lprev';pv.width=320;pv.height=240;
+  pv.style.touchAction='none';pv.style.cursor='grab';
+  const pctx=pv.getContext('2d');pctx.fillStyle='#000';pctx.fillRect(0,0,320,240);pctx.fillStyle='#ff9800';pctx.font='bold 22px sans-serif';pctx.fillText('PREVIEW 320x240',58,126);
+  const col=E('div');col.style.cssText='flex:1;display:flex;flex-direction:column;gap:6px';
+  const bPick=E('button','gbtn','1. Pilih Gambar'),fi=E('input');fi.type='file';fi.accept='image/*';fi.style.display='none';
+
+  const modeRow=E('div','btn-grid4');modeRow.style.gridTemplateColumns='1fr 1fr';modeRow.style.marginTop='0';
+  const bCrop=E('button','gbtn on','PENUH (CROP)');
+  const bFit=E('button','gbtn','UTUH (FIT)');
+  modeRow.append(bCrop,bFit);
+
+  const zRow=E('div','row');zRow.style.margin='2px 0';
+  const zLbl=E('label','','ZOOM');zLbl.style.width='40px';
+  const zSl=E('input','hfader');zSl.type='range';zSl.min=50;zSl.max=250;zSl.value=100;zSl.style.height='24px';
+  zRow.append(zLbl,zSl);
+
+  const bUp=E('button','gbtn on','2. Kirim HD ke LCD'),bRs=E('button','gbtn red','Reset Logo');
+  let rgbBuf=null,curImg=null,cropMode=true,imgZoom=1.0,panX=0,panY=0,dragStart=null;
+
+  const renderLogoPreview=()=>{
+    if(!curImg)return;
+    pctx.fillStyle='#000';pctx.fillRect(0,0,320,240);
+    const baseSc=cropMode?Math.max(320/curImg.width,240/curImg.height):Math.min(320/curImg.width,240/curImg.height);
+    const sc=baseSc*imgZoom;
+    const nw=curImg.width*sc,nh=curImg.height*sc;
+    pctx.drawImage(curImg,(320-nw)/2+panX*2,(240-nh)/2+panY*2,nw,nh);
+    const d=pctx.getImageData(0,0,320,240).data;rgbBuf=new Uint8Array(320*240*2);
+    for(let i=0,j=0;i<d.length;i+=4,j+=2){const c565=((d[i]&0xF8)<<8)|((d[i+1]&0xFC)<<3)|(d[i+2]>>3);rgbBuf[j]=c565&0xFF;rgbBuf[j+1]=(c565>>8)&0xFF;}
+  };
+
+  bCrop.onclick=()=>{cropMode=true;imgZoom=1.0;zSl.value=100;panX=0;panY=0;bCrop.classList.add('on');bFit.classList.remove('on');renderLogoPreview();};
+  bFit.onclick=()=>{cropMode=false;imgZoom=1.0;zSl.value=100;panX=0;panY=0;bFit.classList.add('on');bCrop.classList.remove('on');renderLogoPreview();};
+  zSl.oninput=()=>{imgZoom=(+zSl.value)/100;renderLogoPreview();};
+
+  const getPt=e=>e.touches?{x:e.touches[0].clientX,y:e.touches[0].clientY}:{x:e.clientX,y:e.clientY};
+  const onDown=e=>{if(!curImg)return;dragStart=getPt(e);};
+  const onMove=e=>{if(!dragStart||!curImg)return;e.preventDefault();const p=getPt(e);panX+=(p.x-dragStart.x);panY+=(p.y-dragStart.y);dragStart=p;renderLogoPreview();};
+  const onUp=()=>{dragStart=null;};
+  pv.addEventListener('mousedown',onDown);window.addEventListener('mousemove',onMove);window.addEventListener('mouseup',onUp);
+  pv.addEventListener('touchstart',onDown,{passive:false});pv.addEventListener('touchmove',onMove,{passive:false});pv.addEventListener('touchend',onUp);
+
+  bPick.onclick=()=>fi.click();
+  fi.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const img=new Image();
+    img.onload=()=>{
+      curImg=img;imgZoom=1.0;zSl.value=100;panX=0;panY=0;
+      renderLogoPreview();
+      msg('SIAP KIRIM HD');
+    };
+    img.src=URL.createObjectURL(f);
+  };
+
+  bUp.onclick=async()=>{
+    if(!rxChar){alert('Hubungkan Bluetooth terlebih dahulu!');return}
+    if(!rgbBuf){alert('Pilih gambar terlebih dahulu!');return}
+    if(isUploadingLogo)return;
+
+    isUploadingLogo=true;
+    bUp.disabled=true;
+    bPick.disabled=true;
+    bRs.disabled=true;
+
+    const total=rgbBuf.length,chunk=4096;
+    try{
+      for(let off=0,idx=0;off<total;off+=chunk,idx++){
+        const slice=rgbBuf.subarray(off,off+chunk);
+        let hex='';
+        for(let b of slice)hex+=b.toString(16).padStart(2,'0');
+
+        const isLast=(off+chunk>=total);
+        const m=idx==0?'0':(isLast?'end':'1');
+        bUp.textContent='Kirim '+Math.round(((off+slice.length)/total)*100)+'%';
+
+        if(!isLast){
+          const ackP=new Promise(res=>{
+            const t=setTimeout(()=>{logoAck=null;res();},800);
+            logoAck=()=>{clearTimeout(t);res();};
+          });
+          await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
+          await ackP;
+        }else{
+          await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
+        }
+      }
+      msg('LOGO HD SUKSES');
+    }catch(e){
+      console.error(e);
+      msg('GAGAL KIRIM');
+    }finally{
+      isUploadingLogo=false;
+      bUp.disabled=false;
+      bPick.disabled=false;
+      bRs.disabled=false;
+      bUp.textContent='2. Kirim HD ke LCD';
+    }
+  };
+
+  bRs.onclick=()=>{if(confirm('Kembalikan logo ke default?'))bleWrite('LOGO:reset\n')};
+  col.append(fi,bPick,modeRow,zRow,bUp,bRs);lb.append(pv,col);c.append(lb);m.append(c);
 }
 
-function preset(m){
-  m.innerHTML='<div class="card"><div class="ctitle">Manajemen Preset</div><p style="color:#cfd6e2;padding:10px 0">Kelola dan simpan preset konfigurasi audio Anda.</p></div>';
-}
-
-function status(m){
-  m.innerHTML='<div class="card"><div class="ctitle">Status & Informasi</div><div style="color:#cfd6e2;padding:10px 0"><p>Firmware: v1.10.4</p><p>Mode: 2x4 Matrix</p><p>Sample Rate: 48kHz / 32-BIT</p><p>CPU Load: OK</p><p>Koneksi: '+( $('#bleBadge').textContent==='ONLINE'?'<span style="color:#25c26e">Terhubung</span>':'<span style="color:#ff9800">Menunggu</span>')+'</p></div></div>';
-}
-
-const V=new Array(mix,chan,sig,sys,preset,status);
+const V=new Array(mix,chan,sig,sys);
 function go(t){
   const y=scrollY;if(t!=null)tab=t;
   U=new Array();PF=new Array();GR=new Array();VU=new Array();
